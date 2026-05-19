@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>壹所寓研 · Studio Tools — 給小型工作室的數位工具集</title>
+<meta name="description" content="壹所寓研工作室開發的雲端工具：報價系統、磁磚排版、估價工具、線上簽署。為小型設計工作室、貼磚師傅、接案工作者打造。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111111;
+    --paper:#f5f3ed;
+    --paper-deep:#ebe7db;
+    --line:rgba(17,17,17,.12);
+    --line-strong:rgba(17,17,17,.6);
+    --muted:#6e6a5d;
+    --accent:#8b3a2a;
+    --accent-soft:#f0e4dc;
+    --gold:#a8853a;
+    --bronze:#7d5e2e;
+    --shadow-card: 0 1px 2px rgba(17,17,17,.04), 0 8px 24px rgba(17,17,17,.06), 0 24px 64px rgba(17,17,17,.04);
+    --shadow-card-hover: 0 1px 2px rgba(17,17,17,.05), 0 16px 48px rgba(17,17,17,.12), 0 48px 96px rgba(17,17,17,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans TC',-apple-system,'SF Pro Text',sans-serif;
+    font-weight:400;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper texture */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(168,133,58,.06), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(139,58,42,.04), transparent 50%),
+      radial-gradient(circle at 1px 1px, rgba(17,17,17,.025) 1px, transparent 0);
+    background-size:auto,auto,22px 22px;
+  }
+  h1,h2,h3,h4{font-family:'Noto Serif TC','Instrument Serif',serif;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+  .italic-serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.02em}
+
+  /* ============ NAV ============ */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    padding:20px 36px;
+    display:flex;align-items:center;gap:24px;
+    background:color-mix(in srgb, var(--paper) 80%, transparent);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .brand{display:flex;align-items:baseline;gap:14px}
+  .nav .logo{font-family:'Noto Serif TC',serif;font-weight:900;font-size:21px;letter-spacing:.04em}
+  .nav .logo-sub{font-size:10px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase}
+  .nav .right{margin-left:auto;display:flex;gap:24px;align-items:center}
+  .nav .right a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.04em;transition:color .2s}
+  .nav .right a:hover{color:var(--ink)}
+  .nav .cta{background:var(--ink);color:var(--paper);padding:10px 18px;font-size:13px;letter-spacing:.05em;border-radius:999px}
+  .nav .cta:hover{background:var(--accent);color:#fff}
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100vh;
+    padding:140px 36px 80px;
+    max-width:1280px;margin:0 auto;
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:80px;
+    align-items:center;
+    position:relative;
+  }
+  .hero-text{position:relative;z-index:2}
+  .hero .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.4em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:28px;
+    display:inline-flex;align-items:center;gap:14px;
+    padding:8px 16px 8px 14px;
+    background:var(--accent-soft);
+    border-radius:999px;
+  }
+  .hero .eyebrow::before{content:'●';font-size:8px}
+  .hero h1{
+    font-size:84px;
+    letter-spacing:-.025em;
+    line-height:.98;
+    margin-bottom:32px;
+    font-weight:900;
+  }
+  .hero h1 .line1{display:block}
+  .hero h1 .line2{
+    display:block;
+    font-family:'Instrument Serif',serif;
+    font-style:italic;
+    font-weight:400;
+    color:var(--accent);
+    font-size:78px;
+    margin-top:8px;
+    letter-spacing:-.03em;
+  }
+  .hero h1 .line3{display:block;font-size:48px;margin-top:14px;color:var(--ink);font-weight:700}
+  .hero .lede{
+    font-size:18px;line-height:1.75;color:var(--muted);
+    max-width:520px;margin-bottom:44px;
+  }
+  .hero .lede strong{color:var(--ink);font-weight:500}
+  .hero-ctas{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 28px;
+    background:var(--ink);color:var(--paper);
+    border:1px solid var(--ink);
+    font-family:inherit;font-size:14px;letter-spacing:.04em;font-weight:500;
+    text-decoration:none;cursor:pointer;
+    border-radius:999px;
+    transition:all .2s;
+  }
+  .btn:hover{background:transparent;color:var(--ink);transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn .arrow{transition:transform .25s}
+  .btn:hover .arrow{transform:translateX(4px)}
+
+  /* ============ HERO 3D STACK ============ */
+  .hero-visual{
+    position:relative;
+    height:560px;
+    perspective:1800px;
+    perspective-origin:50% 40%;
+    z-index:1;
+  }
+  .hero-stack{
+    position:absolute;
+    width:100%;height:100%;
+    transform-style:preserve-3d;
+    animation:float 6s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+  }
+  .tool-tile{
+    position:absolute;
+    width:300px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px;
+    box-shadow:var(--shadow-card);
+    transform-style:preserve-3d;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
+    cursor:pointer;
+  }
+  /* on hover: pop out toward viewer + lift other cards down */
+  .tool-tile:hover{
+    box-shadow:0 4px 12px rgba(17,17,17,.06), 0 24px 56px rgba(17,17,17,.18), 0 60px 120px rgba(139,58,42,.12);
+    border-color:var(--accent);
+    z-index:10 !important;
+  }
+  /* when stack is hovered, dim non-hovered cards */
+  .hero-stack:has(.tool-tile:hover) .tool-tile:not(:hover){
+    opacity:.55;
+    filter:saturate(.7);
+  }
+  .tool-tile .tile-head{
+    display:flex;align-items:center;gap:12px;
+    padding-bottom:14px;
+    margin-bottom:14px;
+    border-bottom:1px dashed var(--line);
+    transition:border-color .35s;
+  }
+  .tool-tile:hover .tile-head{border-bottom-color:var(--accent)}
+  .tool-tile .tile-icon{
+    width:38px;height:38px;
+    background:var(--accent-soft);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:19px;
+    color:var(--accent);
+    flex-shrink:0;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1), background .35s;
+  }
+  .tool-tile:hover .tile-icon{
+    background:var(--accent);
+    color:#fff;
+    transform:rotate(-8deg) scale(1.1);
+  }
+  .tool-tile .tile-name{
+    font-family:'Noto Serif TC',serif;
+    font-weight:700;font-size:15px;
+  }
+  .tool-tile .tile-sub{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--muted);
+    letter-spacing:.1em;margin-top:2px;
+  }
+  /* arrow indicator that appears on hover */
+  .tool-tile .tile-cta{
+    position:absolute;
+    bottom:18px;right:20px;
+    width:32px;height:32px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    opacity:0;
+    transform:scale(.6) translateY(8px);
+    transition:opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1);
+    pointer-events:none;
+  }
+  .tool-tile:hover .tile-cta{
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+
+  /* tile 1: quote — adjust individual hover transforms */
+  .tile-quote{
+    top:30px;left:30px;
+    transform:rotateY(-14deg) rotateX(8deg) translateZ(40px);
+  }
+  .tile-quote:hover{
+    transform:rotateY(-6deg) rotateX(2deg) translateZ(120px) translateX(-20px);
+  }
+  .tile-quote .row{display:flex;justify-content:space-between;padding:4px 0;font-size:11px;border-bottom:1px dotted var(--line);transition:color .35s,background .35s;border-radius:2px}
+  .tile-quote .row:last-child{border:none}
+  .tile-quote .row span:last-child{font-family:'JetBrains Mono',monospace;color:var(--ink)}
+  .tile-quote:hover .row{padding:4px 6px;margin:0 -6px}
+  .tile-quote:hover .row:hover{background:var(--accent-soft);color:var(--accent)}
+  .tile-quote .total{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:2px solid var(--ink);font-family:'Noto Serif TC',serif;font-weight:700;font-size:13px;transition:border-color .35s}
+  .tile-quote .total span:last-child{color:var(--accent)}
+  .tile-quote:hover .total{border-top-color:var(--accent)}
+
+  /* tile 2: tile planner */
+  .tile-tile{
+    top:130px;left:auto;right:0;
+    transform:rotateY(12deg) rotateX(-4deg) translateZ(80px);
+    z-index:2;
+  }
+  .tile-tile:hover{
+    transform:rotateY(4deg) rotateX(-2deg) translateZ(140px) translateX(20px);
+  }
+  .tile-grid{
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    grid-template-rows:repeat(6,1fr);
+    gap:2px;height:140px;
+    background:var(--paper-deep);
+    padding:6px;border-radius:6px;
+    transition:background .4s;
+  }
+  .tile-grid div{background:#fff;border-radius:2px;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .4s}
+  .tile-grid div.t-a{background:#d4c4a8}
+  .tile-grid div.t-b{background:#b8a98c}
+  .tile-grid div.t-c{background:#9c8c70}
+  /* on tile hover: cells do a small wave animation */
+  .tile-tile:hover .tile-grid div{
+    animation:tileWave 1.2s ease-in-out infinite;
+  }
+  .tile-tile:hover .tile-grid div:nth-child(2n){animation-delay:.1s}
+  .tile-tile:hover .tile-grid div:nth-child(3n){animation-delay:.2s}
+  .tile-tile:hover .tile-grid div:nth-child(5n){animation-delay:.3s}
+  @keyframes tileWave{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(.85)}
+  }
+  .tile-tile .legend{display:flex;gap:10px;margin-top:10px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .tile-tile .legend span{display:flex;align-items:center;gap:4px}
+  .tile-tile .legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+
+  /* tile 3: signature */
+  .tile-sign{
+    top:330px;left:50px;
+    transform:rotateY(-8deg) rotateX(2deg) translateZ(20px);
+    z-index:1;
+  }
+  .tile-sign:hover{
+    transform:rotateY(-2deg) rotateX(0deg) translateZ(110px) translateY(20px);
+  }
+  .tile-sign .sign-area{
+    background:var(--paper);
+    border:1px dashed var(--line-strong);
+    border-radius:8px;
+    height:80px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:10px;
+    position:relative;
+    overflow:hidden;
+    transition:border-color .35s, background .35s;
+  }
+  .tile-sign:hover .sign-area{border-color:var(--accent);background:var(--accent-soft)}
+  .tile-sign .sign-area svg{width:140px;height:50px}
+  .tile-sign .sign-area svg path{
+    stroke-dasharray:300;
+    stroke-dashoffset:0;
+    transition:stroke .35s;
+  }
+  /* on hover: replay the signature drawing animation */
+  .tile-sign:hover .sign-area svg path{
+    animation:signDraw 1.4s cubic-bezier(.4,0,.2,1) forwards;
+    stroke:var(--accent);
+  }
+  @keyframes signDraw{
+    0%{stroke-dashoffset:300}
+    100%{stroke-dashoffset:0}
+  }
+  .tile-sign .sign-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .tile-sign .sign-meta .verified{color:#3d6149;font-weight:600}
+
+  /* floating mini badges */
+  .mini-badge{
+    position:absolute;
+    background:#fff;
+    padding:6px 10px;
+    border-radius:999px;
+    box-shadow:var(--shadow-card);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--ink);
+    border:1px solid var(--line);
+    display:flex;align-items:center;gap:6px;
+    z-index:3;
+  }
+  .mini-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#3d6149}
+  .badge-1{top:60px;right:60px;transform:rotateZ(-3deg)}
+  .badge-2{bottom:50px;right:30px;transform:rotateZ(2deg)}
+
+  /* ============ SCROLL HINT ============ */
+  .scroll-hint{
+    position:absolute;
+    bottom:30px;left:36px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:var(--muted);
+    display:flex;align-items:center;gap:10px;
+  }
+  .scroll-hint .line{
+    width:36px;height:1px;background:var(--muted);
+    position:relative;overflow:hidden;
+  }
+  .scroll-hint .line::before{
+    content:'';position:absolute;
+    top:0;left:-36px;width:36px;height:1px;
+    background:var(--ink);
+    animation:scrollHint 2s infinite;
+  }
+  @keyframes scrollHint{
+    to{left:36px}
+  }
+
+  /* ============ SECTION GENERIC ============ */
+  section{max-width:1280px;margin:0 auto;padding:120px 36px}
+  .section-head{margin-bottom:80px;max-width:780px}
+  .section-head .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.4em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .section-head h2{
+    font-size:56px;
+    line-height:1.05;
+    letter-spacing:-.02em;
+    margin-bottom:20px;
+  }
+  .section-head h2 em{
+    font-family:'Instrument Serif',serif;
+    font-style:italic;
+    font-weight:400;
+    color:var(--accent);
+    letter-spacing:-.03em;
+  }
+  .section-head .sub{font-size:18px;color:var(--muted);line-height:1.75}
+
+  /* ============ TOOLS GRID ============ */
+  .tools-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:24px;
+  }
+  /* 5th card spans full width on desktop */
+  .tool-card.span-full{grid-column:1 / -1;min-height:auto}
+  .tool-card.span-full .tc-inner{
+    display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;
+  }
+  .tool-card.span-full .tc-preview{height:200px;margin:0}
+  @media (max-width:900px){
+    .tool-card.span-full .tc-inner{grid-template-columns:1fr;gap:24px}
+    .tool-card.span-full .tc-preview{height:160px}
+  }
+  .tool-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:36px;
+    position:relative;
+    transition:all .35s cubic-bezier(.2,.8,.2,1);
+    overflow:hidden;
+    text-decoration:none;
+    color:var(--ink);
+    display:flex;flex-direction:column;
+    min-height:480px;
+    box-shadow:var(--shadow-card);
+  }
+  .tool-card:hover{
+    transform:translateY(-6px);
+    box-shadow:var(--shadow-card-hover);
+    border-color:var(--line-strong);
+  }
+  .tool-card.coming-soon{opacity:.7;cursor:default}
+  .tool-card.coming-soon:hover{transform:none;box-shadow:var(--shadow-card)}
+  .tool-card .status-tag{
+    position:absolute;top:24px;right:24px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;
+    padding:5px 12px;
+    border-radius:999px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .tool-card .status-tag.live{background:#e8f0e9;color:#3d6149}
+  .tool-card .status-tag.live::before{content:'●';font-size:8px;animation:pulse 2s infinite}
+  .tool-card .status-tag.soon{background:var(--paper-deep);color:var(--muted)}
+  @keyframes pulse{50%{opacity:.3}}
+
+  .tool-card .tc-no{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;color:var(--muted);
+    margin-bottom:18px;
+  }
+  .tool-card .tc-title{
+    font-size:34px;line-height:1.1;
+    margin-bottom:6px;
+  }
+  .tool-card .tc-title em{
+    font-family:'Instrument Serif',serif;
+    font-style:italic;font-weight:400;
+    color:var(--accent);letter-spacing:-.02em;
+  }
+  .tool-card .tc-tagline{
+    font-size:14px;color:var(--muted);
+    letter-spacing:.04em;font-family:'JetBrains Mono',monospace;
+    margin-bottom:24px;
+  }
+  .tool-card .tc-desc{
+    font-size:14px;line-height:1.75;color:var(--muted);
+    margin-bottom:24px;
+  }
+  .tool-card .tc-desc strong{color:var(--ink);font-weight:500}
+  .tool-card .tc-tags{
+    display:flex;flex-wrap:wrap;gap:6px;
+    margin-bottom:24px;
+  }
+  .tool-card .tc-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.1em;
+    padding:4px 10px;
+    background:var(--paper-deep);
+    border-radius:999px;color:var(--muted);
+  }
+  .tool-card .tc-cta{
+    margin-top:auto;
+    display:flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.15em;
+    color:var(--accent);
+    padding-top:24px;
+    border-top:1px dashed var(--line);
+  }
+  .tool-card.coming-soon .tc-cta{color:var(--muted)}
+  .tool-card .tc-cta .arrow{
+    transition:transform .25s;
+  }
+  .tool-card:hover .tc-cta .arrow{transform:translateX(4px)}
+
+  /* tool card preview at bottom */
+  .tool-card .tc-preview{
+    margin:-12px -16px 18px;
+    height:140px;border-radius:14px;
+    overflow:hidden;
+    position:relative;
+    background:var(--paper);
+    border:1px solid var(--line);
+  }
+
+  /* preview: quote */
+  .preview-quote{
+    padding:14px 16px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .preview-quote .pq-head{
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px;
+  }
+  .preview-quote .pq-head .id{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em}
+  .preview-quote .pq-head .stamp{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--accent);border:1px solid var(--accent);padding:1px 6px;border-radius:2px}
+  .preview-quote .pq-row{display:flex;justify-content:space-between;font-size:10px}
+  .preview-quote .pq-row span:first-child{color:var(--muted)}
+  .preview-quote .pq-row span:last-child{font-family:'JetBrains Mono',monospace}
+  .preview-quote .pq-total{display:flex;justify-content:space-between;margin-top:auto;padding-top:6px;border-top:1.5px solid var(--ink);font-family:'Noto Serif TC',serif;font-weight:700;font-size:11px}
+  .preview-quote .pq-total span:last-child{color:var(--accent);font-family:'JetBrains Mono',monospace}
+
+  /* preview: tile planner */
+  .preview-tile{
+    padding:10px;display:grid;grid-template-columns:1fr 80px;gap:8px;height:100%;
+  }
+  .preview-tile .canvas{
+    background:var(--paper-deep);
+    display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(7,1fr);
+    gap:2px;padding:4px;border-radius:4px;
+  }
+  .preview-tile .canvas div{background:#fff;border-radius:1px}
+  .preview-tile .canvas .pa{background:#d4c4a8}
+  .preview-tile .canvas .pb{background:#b8a98c}
+  .preview-tile .panel{display:flex;flex-direction:column;gap:4px;font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .preview-tile .panel .swatch{display:flex;align-items:center;gap:4px}
+  .preview-tile .panel .swatch i{width:8px;height:8px;border-radius:2px}
+
+  /* preview: signature */
+  .preview-sign{padding:14px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .preview-sign .doc-name{font-family:'Noto Serif TC',serif;font-size:11px;font-weight:700}
+  .preview-sign .sign-box{
+    background:var(--paper);
+    border:1px dashed var(--line-strong);
+    border-radius:6px;
+    height:50px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .preview-sign .sign-box svg{height:34px}
+  .preview-sign .status-row{display:flex;justify-content:space-between;font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted)}
+  .preview-sign .status-row .ok{color:#3d6149}
+
+  /* preview: estimate */
+  .preview-estimate{padding:14px;display:flex;flex-direction:column;gap:8px;height:100%}
+  .preview-estimate .e-input{
+    background:var(--paper);border:1px solid var(--line);
+    padding:5px 8px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;
+    border-radius:3px;display:flex;justify-content:space-between;
+  }
+  .preview-estimate .e-input b{color:var(--ink);font-weight:600}
+  .preview-estimate .e-result{
+    background:var(--accent-soft);padding:8px;border-radius:6px;margin-top:auto;
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .preview-estimate .e-result .label{font-size:9px;color:var(--accent);font-family:'JetBrains Mono',monospace}
+  .preview-estimate .e-result .price{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--accent)}
+
+  /* preview: LINE AI chat */
+  .preview-line{
+    padding:12px 14px;display:flex;flex-direction:column;gap:6px;height:100%;
+    background:linear-gradient(180deg, #e7eaee 0%, #d9dde3 100%);
+    font-family:-apple-system,'Helvetica Neue',sans-serif;
+  }
+  .preview-line .bubble{
+    max-width:78%;padding:7px 11px;border-radius:14px;
+    font-size:11px;line-height:1.45;
+  }
+  .preview-line .bubble.user{
+    align-self:flex-end;
+    background:#06c755;color:#fff;
+    border-bottom-right-radius:4px;
+  }
+  .preview-line .bubble.bot{
+    align-self:flex-start;
+    background:#fff;color:#1a1a1a;
+    border-bottom-left-radius:4px;
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+  }
+  .preview-line .bubble .ai-tag{
+    display:inline-block;
+    font-size:8px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:1px 5px;
+    border-radius:6px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.08em;
+    margin-right:4px;
+    vertical-align:middle;
+  }
+  .preview-line .bubble .price-line{
+    color:var(--accent);font-weight:600;
+    font-family:'JetBrains Mono',monospace;
+    margin-top:3px;
+  }
+  .preview-line .typing{
+    align-self:flex-start;background:#fff;
+    padding:8px 12px;border-radius:14px;border-bottom-left-radius:4px;
+    display:inline-flex;gap:3px;
+  }
+  .preview-line .typing span{
+    width:5px;height:5px;border-radius:50%;background:#999;
+    animation:typing 1.2s infinite ease-in-out;
+  }
+  .preview-line .typing span:nth-child(2){animation-delay:.15s}
+  .preview-line .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes typing{
+    0%,60%,100%{opacity:.3;transform:translateY(0)}
+    30%{opacity:1;transform:translateY(-3px)}
+  }
+
+  /* ============ LOCKED CARDS STACK ============ */
+  .locked-stack-wrap{
+    margin-top:80px;
+    padding:60px 0 80px;
+    text-align:center;
+    position:relative;
+  }
+  .locked-stack-wrap .ls-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.4em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    display:inline-flex;align-items:center;gap:12px;
+  }
+  .locked-stack-wrap .ls-eyebrow::before,
+  .locked-stack-wrap .ls-eyebrow::after{
+    content:'';width:30px;height:1px;background:var(--muted);
+  }
+  .locked-stack-wrap h3{
+    font-size:28px;line-height:1.2;
+    margin-bottom:12px;
+  }
+  .locked-stack-wrap h3 em{
+    font-family:'Instrument Serif',serif;
+    font-style:italic;font-weight:400;
+    color:var(--accent);
+  }
+  .locked-stack-wrap .ls-sub{
+    font-size:14px;color:var(--muted);
+    max-width:500px;margin:0 auto 50px;
+    line-height:1.8;
+  }
+
+  /* stack of locked cards */
+  .locked-stack{
+    position:relative;
+    height:280px;
+    max-width:380px;
+    margin:0 auto;
+    perspective:1500px;
+  }
+  .locked-card{
+    position:absolute;
+    width:100%;
+    height:230px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:var(--shadow-card);
+    transition:transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .35s, filter .35s;
+    transform-origin:center 90%;
+    cursor:default;
+    overflow:hidden;
+  }
+  /* stack positioning - bottom to top */
+  .locked-card.lc-4{
+    transform:translateY(36px) translateX(-24px) scale(.88) rotate(-3deg);
+    z-index:1;
+    opacity:.5;
+    filter:blur(1px);
+  }
+  .locked-card.lc-3{
+    transform:translateY(24px) translateX(12px) scale(.92) rotate(2deg);
+    z-index:2;
+    opacity:.7;
+    filter:blur(.5px);
+  }
+  .locked-card.lc-2{
+    transform:translateY(12px) translateX(-6px) scale(.96) rotate(-1deg);
+    z-index:3;
+    opacity:.88;
+  }
+  .locked-card.lc-1{
+    transform:translateY(0) translateX(0) scale(1) rotate(0deg);
+    z-index:4;
+    opacity:1;
+  }
+  /* on hover: top card lifts, others spread out a bit more */
+  .locked-stack:hover .lc-1{
+    transform:translateY(-16px) translateX(0) scale(1.02) rotate(0deg);
+    box-shadow:0 4px 12px rgba(17,17,17,.06), 0 24px 56px rgba(17,17,17,.18), 0 60px 120px rgba(139,58,42,.12);
+  }
+  .locked-stack:hover .lc-2{
+    transform:translateY(20px) translateX(-12px) scale(.96) rotate(-1.5deg);
+    opacity:.92;
+  }
+  .locked-stack:hover .lc-3{
+    transform:translateY(34px) translateX(22px) scale(.92) rotate(3deg);
+    opacity:.75;
+  }
+  .locked-stack:hover .lc-4{
+    transform:translateY(48px) translateX(-36px) scale(.88) rotate(-4.5deg);
+    opacity:.55;
+  }
+  .locked-stack:hover .lc-1 .lc-hint{opacity:1;transform:translateY(0)}
+
+  /* locked card inner contents */
+  .locked-card .lc-no{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:var(--muted);
+    margin-bottom:14px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .locked-card .lc-no .lock-icon{
+    width:22px;height:22px;
+    border:1.5px solid var(--muted);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    transition:border-color .35s, color .35s;
+  }
+  .locked-stack:hover .lc-1 .lock-icon{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .locked-card .lc-title{
+    font-family:'Noto Serif TC',serif;
+    font-weight:700;font-size:28px;
+    color:var(--ink);
+    margin-bottom:8px;
+    letter-spacing:.1em;
+    line-height:1;
+  }
+  .locked-card .lc-glyph{
+    font-family:'Instrument Serif',serif;font-style:italic;
+    font-size:54px;font-weight:400;
+    color:var(--accent);
+    opacity:.4;
+    margin-top:10px;
+    letter-spacing:-.03em;
+  }
+  .locked-card .lc-shapes{
+    position:absolute;
+    bottom:-20px;right:-20px;
+    width:180px;height:180px;
+    pointer-events:none;
+    opacity:.08;
+  }
+  .locked-card .lc-shapes::before{
+    content:'';position:absolute;
+    width:100%;height:100%;
+    border:2px solid var(--ink);
+    border-radius:50%;
+    top:30%;left:30%;
+  }
+  .locked-card .lc-shapes::after{
+    content:'';position:absolute;
+    width:60%;height:60%;
+    background:var(--accent);
+    transform:rotate(45deg);
+    top:10%;left:10%;
+  }
+  .locked-card .lc-hint{
+    position:absolute;bottom:22px;left:24px;right:24px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.15em;
+    color:var(--accent);
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity .4s, transform .4s;
+    display:flex;align-items:center;gap:8px;
+  }
+  .locked-card .lc-hint::before{content:'◆';font-size:8px}
+
+  @media (max-width:760px){
+    .locked-stack{max-width:300px;height:240px}
+    .locked-card{height:200px;padding:20px}
+    .locked-card .lc-title{font-size:22px}
+    .locked-card .lc-glyph{font-size:42px}
+  }
+
+  /* ============ HOW IT WORKS (3 things) ============ */
+  .approach{
+    margin-top:60px;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:32px;
+    padding:80px 60px;
+    position:relative;overflow:hidden;
+  }
+  .approach::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at top right, rgba(168,133,58,.15), transparent 60%);
+    pointer-events:none;
+  }
+  .approach-grid{position:relative;display:grid;grid-template-columns:1.2fr 2fr;gap:60px;align-items:flex-start}
+  .approach h2{color:var(--paper);font-size:42px;line-height:1.1;margin-bottom:20px}
+  .approach h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--gold)}
+  .approach .a-sub{color:#c5bfaf;font-size:15px;line-height:1.8;font-family:'Noto Sans TC',sans-serif}
+  .approach-items{display:flex;flex-direction:column;gap:0}
+  .a-item{
+    padding:28px 0;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    display:grid;grid-template-columns:60px 1fr;gap:24px;align-items:flex-start;
+  }
+  .a-item:first-child{padding-top:0}
+  .a-item:last-child{border-bottom:none}
+  .a-item .ai-no{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--gold);font-weight:600;letter-spacing:-.02em}
+  .a-item h4{font-size:18px;color:var(--paper);margin-bottom:6px}
+  .a-item p{font-size:13px;color:#a8a394;line-height:1.75}
+
+  /* ============ ABOUT (single column, no portrait) ============ */
+  .about{padding-top:140px;padding-bottom:140px}
+  .about-text{max-width:780px;margin:0 auto;text-align:center}
+  .about-prose{
+    max-width:680px;
+    margin:0 auto;
+    text-align:left;
+  }
+  .about-prose p{font-size:17px;line-height:1.9;color:var(--muted);margin-bottom:20px}
+  .about-prose p strong{color:var(--ink);font-weight:500}
+  .about-prose p:last-child{margin-bottom:0}
+  .about .a-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+    margin-top:56px;padding-top:44px;border-top:1px solid var(--line);
+    max-width:680px;margin-left:auto;margin-right:auto;
+  }
+  .about .a-stat{text-align:center}
+  .about .a-stat .v{
+    font-family:'JetBrains Mono',monospace;
+    font-size:44px;font-weight:600;
+    color:var(--accent);line-height:1;
+  }
+  .about .a-stat .v small{font-size:15px;color:var(--muted);margin-left:4px}
+  .about .a-stat .l{font-size:11px;letter-spacing:.15em;color:var(--muted);margin-top:12px;font-family:'Noto Serif TC',serif}
+
+  /* ============ CTA FINAL ============ */
+  .cta-final{
+    margin:60px auto 40px;
+    max-width:1280px;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:32px;
+    padding:90px 60px;
+    text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .cta-final::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 50%, rgba(168,133,58,.2), transparent 60%);
+    pointer-events:none;
+  }
+  .cta-final::after{
+    content:'';position:absolute;inset:0;
+    background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.04) 1px, transparent 0);
+    background-size:24px 24px;pointer-events:none;
+  }
+  .cta-final-inner{position:relative}
+  .cta-final h2{color:var(--paper);font-size:60px;line-height:1.1;margin-bottom:24px;letter-spacing:-.02em}
+  .cta-final h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--gold)}
+  .cta-final p{color:#c5bfaf;font-size:17px;margin-bottom:44px;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.8}
+  .cta-final .ctas{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+  .cta-final .btn{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .cta-final .btn:hover{background:transparent;color:var(--gold)}
+  .cta-final .btn.ghost{background:transparent;color:var(--paper);border-color:var(--paper)}
+  .cta-final .btn.ghost:hover{background:var(--paper);color:var(--ink)}
+
+  /* ============ FOOTER ============ */
+  footer{
+    padding:60px 36px 40px;text-align:center;
+    color:var(--muted);font-size:12px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.12em;
+    border-top:1px solid var(--line);
+  }
+  footer .firm{
+    font-family:'Noto Serif TC',serif;
+    color:var(--ink);font-size:14px;font-weight:700;
+    letter-spacing:.05em;margin-bottom:8px;
+  }
+  footer .copy{margin-top:14px;opacity:.6;font-size:10px}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:1100px){
+    .hero{grid-template-columns:1fr;gap:60px;min-height:auto;padding:120px 28px 60px}
+    .hero-visual{height:480px;max-width:480px;margin:0 auto}
+    .hero h1{font-size:60px}
+    .hero h1 .line2{font-size:54px}
+    .hero h1 .line3{font-size:36px}
+    .section-head h2{font-size:42px}
+    .approach{padding:60px 36px;border-radius:24px}
+    .approach-grid{grid-template-columns:1fr;gap:36px}
+    .cta-final{padding:60px 36px;border-radius:24px}
+    .cta-final h2{font-size:38px}
+  }
+  @media (max-width:760px){
+    .nav{padding:14px 18px}
+    .nav .right a:not(.cta){display:none}
+    .hero{padding:100px 20px 40px}
+    .hero h1{font-size:42px}
+    .hero h1 .line2{font-size:38px}
+    .hero h1 .line3{font-size:26px}
+    .hero-visual{height:380px}
+    .tool-tile{width:230px;padding:18px}
+    section{padding:80px 20px}
+    .section-head h2{font-size:32px}
+    .tools-grid{grid-template-columns:1fr}
+    .tool-card{padding:28px;min-height:auto}
+    .tool-card .tc-title{font-size:26px}
+    .approach{padding:40px 24px}
+    .approach h2{font-size:28px}
+    .cta-final{padding:50px 24px}
+    .cta-final h2{font-size:28px}
+    .scroll-hint{display:none}
+  }
+
+  /* mouse-tracking parallax helper */
+  .hero-stack{will-change:transform}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
+  .reveal.in{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div>
+      <div class="logo">壹所寓研</div>
+      <div class="logo-sub">YI SUO YU YAN · STUDIO TOOLS</div>
+    </div>
+  </div>
+  <div class="right">
+    <a href="#tools">工具集</a>
+    <a href="#approach">怎麼做</a>
+    <a href="#about">關於我們</a>
+    <a href="#contact" class="btn cta">預約諮詢</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="eyebrow">DIGITAL TOOLS · MADE BY A STUDIO, FOR STUDIOS</div>
+    <h1>
+      <span class="line1">為小型工作室</span>
+      <span class="line2">打造的數位工具</span>
+      <span class="line3">不需訂閱、留下資料、永遠是你的</span>
+    </h1>
+    <p class="lede">
+      壹所寓研是一間裝修設計工作室，<strong>但我們也寫程式</strong>。為了解決自己每天的工作流，我們做了報價系統、磁磚排版、估價工具、線上簽署。現在，把這些工具開放給跟我們一樣的小型工作室。
+    </p>
+    <div class="hero-ctas">
+      <a href="#tools" class="btn">看看有哪些工具 <span class="arrow">→</span></a>
+      <a href="#contact" class="btn ghost">直接聊聊</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-stack" id="hero-stack">
+      <!-- Tool tile: Quote -->
+      <div class="tool-tile tile-quote">
+        <div class="tile-cta">→</div>
+        <div class="tile-head">
+          <div class="tile-icon">Q</div>
+          <div>
+            <div class="tile-name">報價系統</div>
+            <div class="tile-sub">QUOTE · LIVE</div>
+          </div>
+        </div>
+        <div class="row"><span>傢俱傢電</span><span>32,500</span></div>
+        <div class="row"><span>水電工程</span><span>481,370</span></div>
+        <div class="row"><span>泥作壁地磚</span><span>392,400</span></div>
+        <div class="row"><span>木作工程</span><span>438,000</span></div>
+        <div class="total"><span>含稅總價</span><span>NT$ 3,151,103</span></div>
+      </div>
+
+      <!-- Tool tile: Tile planner -->
+      <div class="tool-tile tile-tile">
+        <div class="tile-cta">→</div>
+        <div class="tile-head">
+          <div class="tile-icon">T</div>
+          <div>
+            <div class="tile-name">磁磚排版</div>
+            <div class="tile-sub">TILE PLANNER · LIVE</div>
+          </div>
+        </div>
+        <div class="tile-grid" id="tile-grid-1">
+          <!-- generated by JS -->
+        </div>
+        <div class="legend">
+          <span><i style="background:#d4c4a8"></i> 30×60</span>
+          <span><i style="background:#b8a98c"></i> 邊磚</span>
+          <span><i style="background:#9c8c70"></i> 切磚</span>
+        </div>
+      </div>
+
+      <!-- Tool tile: Sign -->
+      <div class="tool-tile tile-sign">
+        <div class="tile-cta">→</div>
+        <div class="tile-head">
+          <div class="tile-icon">S</div>
+          <div>
+            <div class="tile-name">線上簽署</div>
+            <div class="tile-sub">E-SIGN · SOON</div>
+          </div>
+        </div>
+        <div class="sign-area">
+          <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 10 40 Q 25 10, 45 35 T 80 35 Q 100 15, 120 35 T 180 30"
+                  fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="sign-meta">
+          <span>王小明 · 2026/05/19</span>
+          <span class="verified">✓ VERIFIED</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating mini badges -->
+    <div class="mini-badge badge-1">ZERO MONTHLY FEE</div>
+    <div class="mini-badge badge-2">YOUR DATA · YOUR ACCOUNT</div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <span class="line"></span>
+  </div>
+</section>
+
+<!-- ===== TOOLS GRID ===== -->
+<section id="tools">
+  <div class="section-head reveal">
+    <div class="label">CURRENT TOOLS</div>
+    <h2>五個工具，<em>持續長大</em></h2>
+    <p class="sub">每一個工具都從我們自己的真實工作流長出來。報價系統解決我們每天寄 Excel 的痛、磁磚排版解決施工前估算的痛、LINE AI 客服解決客戶半夜問價的痛。我們不是「先寫產品再找市場」，是「先在自己身上活了三個月才釋出」。</p>
+  </div>
+
+  <div class="tools-grid">
+
+    <!-- TOOL 1: QUOTE -->
+    <a href="#contact" class="tool-card reveal">
+      <div class="status-tag live">LIVE</div>
+      <div class="tc-no">01 / 05</div>
+      <h3 class="tc-title">雲端<em>報價系統</em></h3>
+      <div class="tc-tagline">CLOUD QUOTATION</div>
+      <div class="tc-preview">
+        <div class="preview-quote">
+          <div class="pq-head">
+            <span class="id">Q251119-A7K3</span>
+            <span class="stamp">OFFICIAL</span>
+          </div>
+          <div class="pq-row"><span>傢俱傢電</span><span>32,500</span></div>
+          <div class="pq-row"><span>水電工程</span><span>481,370</span></div>
+          <div class="pq-row"><span>泥作壁地磚</span><span>392,400</span></div>
+          <div class="pq-row"><span>木作工程</span><span>438,000</span></div>
+          <div class="pq-total"><span>含稅</span><span>NT$ 3,151,103</span></div>
+        </div>
+      </div>
+      <p class="tc-desc">
+        客戶資料 + 線上報價單 + 給客戶看的乾淨網址。<strong>5 分鐘建一份精美報價</strong>，零月費。在手機上改、客戶秒看最新版。已內建稅金、分期、品項範本、案件搜尋。
+      </p>
+      <div class="tc-tags">
+        <span class="tc-tag">裝修設計</span>
+        <span class="tc-tag">工程營造</span>
+        <span class="tc-tag">接案工作者</span>
+      </div>
+      <div class="tc-cta">了解這個工具 <span class="arrow">→</span></div>
+    </a>
+
+    <!-- TOOL 2: TILE PLANNER -->
+    <a href="#contact" class="tool-card reveal">
+      <div class="status-tag live">LIVE</div>
+      <div class="tc-no">02 / 05</div>
+      <h3 class="tc-title">磁磚<em>排版工具</em></h3>
+      <div class="tc-tagline">TILE PLANNER</div>
+      <div class="tc-preview">
+        <div class="preview-tile">
+          <div class="canvas" id="tile-grid-preview"></div>
+          <div class="panel">
+            <div>30×60 cm</div>
+            <div class="swatch"><i style="background:#d4c4a8"></i>主磚</div>
+            <div class="swatch"><i style="background:#b8a98c"></i>邊磚</div>
+            <div class="swatch"><i style="background:#9c8c70"></i>切磚</div>
+            <div style="margin-top:auto">62 片</div>
+          </div>
+        </div>
+      </div>
+      <p class="tc-desc">
+        進場前先在電腦上排好磁磚。<strong>支援垂直密縫、人字、菱形等多種排法</strong>，自動計算邊磚切磚、含損耗總片數。原本用來幫工地估磁磚數量，現在開放給貼磚師傅、磁磚行、設計師用。
+      </p>
+      <div class="tc-tags">
+        <span class="tc-tag">貼磚師傅</span>
+        <span class="tc-tag">磁磚行</span>
+        <span class="tc-tag">室內設計</span>
+      </div>
+      <div class="tc-cta">了解這個工具 <span class="arrow">→</span></div>
+    </a>
+
+    <!-- TOOL 3: ESTIMATE -->
+    <div class="tool-card coming-soon reveal">
+      <div class="status-tag soon">2026 Q3</div>
+      <div class="tc-no">03 / 05</div>
+      <h3 class="tc-title">快速<em>估價工具</em></h3>
+      <div class="tc-tagline">QUICK ESTIMATE</div>
+      <div class="tc-preview">
+        <div class="preview-estimate">
+          <div class="e-input"><span>坪數</span><b>32 坪</b></div>
+          <div class="e-input"><span>等級</span><b>標準</b></div>
+          <div class="e-input"><span>含家具</span><b>否</b></div>
+          <div class="e-result">
+            <div class="label">概估</div>
+            <div class="price">NT$ 95-128 萬</div>
+          </div>
+        </div>
+      </div>
+      <p class="tc-desc">
+        客戶來訊問「我那 30 坪的舊屋翻修大概多少？」<strong>嵌在你網站或 LINE 官方帳號的快速估價計算機</strong>，3 個問題就給範圍預估。減少 80% 無效詢問，留下真正有預算的客戶。
+      </p>
+      <div class="tc-tags">
+        <span class="tc-tag">裝修設計</span>
+        <span class="tc-tag">建商代銷</span>
+        <span class="tc-tag">轉換漏斗</span>
+      </div>
+      <div class="tc-cta">預約客製化</div>
+    </div>
+
+    <!-- TOOL 4: E-SIGN -->
+    <div class="tool-card coming-soon reveal">
+      <div class="status-tag soon">2026 Q4</div>
+      <div class="tc-no">04 / 05</div>
+      <h3 class="tc-title">線上<em>簽署系統</em></h3>
+      <div class="tc-tagline">E-SIGN</div>
+      <div class="tc-preview">
+        <div class="preview-sign">
+          <div class="doc-name">裝修工程合約 · 三民路案</div>
+          <div class="sign-box">
+            <svg viewBox="0 0 200 40" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 10 28 Q 25 5, 45 25 T 80 25 Q 100 8, 120 25 T 180 22"
+                    fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="status-row">
+            <span>王小明 · 2026/05/19 14:32</span>
+            <span class="ok">✓ VERIFIED</span>
+          </div>
+        </div>
+      </div>
+      <p class="tc-desc">
+        合約 / 報價單 / 估價單 線上簽。<strong>直接從報價系統一鍵發送簽署</strong>，客戶在手機上簽完，雙方都有 PDF 存檔。內建時間戳、IP 紀錄、不可篡改驗證。
+      </p>
+      <div class="tc-tags">
+        <span class="tc-tag">與報價整合</span>
+        <span class="tc-tag">合約簽署</span>
+        <span class="tc-tag">無紙化</span>
+      </div>
+      <div class="tc-cta">預約客製化</div>
+    </div>
+
+    <!-- TOOL 5: LINE AI 客服 + 自動報價 -->
+    <div class="tool-card coming-soon span-full reveal">
+      <div class="status-tag soon">2026 Q4</div>
+      <div class="tc-inner">
+        <div>
+          <div class="tc-no">05 / 05 · 旗艦工具</div>
+          <h3 class="tc-title">LINE 串接 <em>AI 自動客服</em></h3>
+          <div class="tc-tagline">LINE × AI · YOUR 24/7 ASSISTANT</div>
+          <p class="tc-desc" style="margin-bottom:18px">
+            前面四個工具是「<strong>省你時間</strong>」，這個是「<strong>幫你賺錢</strong>」。<strong>用最低成本讓 AI 成為您的最佳助手</strong>——客戶半夜在 LINE 問「30 坪翻修多少？」AI 秒回估價範圍、自動產生報價單網址、幫你過濾掉沒預算的詢問。
+          </p>
+          <p class="tc-desc" style="margin-bottom:18px">
+            你睡覺的時間，它在跟客戶聊；你忙工地的時候，它在留下高質詢問。<strong>一個月的成本，可能比你少接一通無效電話還便宜</strong>。
+          </p>
+          <div class="tc-tags" style="margin-bottom:18px">
+            <span class="tc-tag">LINE 官方帳號</span>
+            <span class="tc-tag">AI 自動客服</span>
+            <span class="tc-tag">自動估價</span>
+            <span class="tc-tag">24/7 接單</span>
+            <span class="tc-tag">高質詢問過濾</span>
+          </div>
+          <div class="tc-cta">預約客製化</div>
+        </div>
+        <div class="tc-preview">
+          <div class="preview-line">
+            <div class="bubble user">想問一下 30 坪舊屋翻修大概多少？預算抓 100 萬夠嗎？</div>
+            <div class="bubble bot">
+              <span class="ai-tag">AI</span>謝謝詢問！根據壹所寓研過往案件，30 坪舊屋翻修區間：
+              <div class="price-line">標準 95-128 萬 · 質感 130-170 萬</div>
+            </div>
+            <div class="bubble bot">
+              <span class="ai-tag">AI</span>已為您產生概估報價單：<br>
+              <span style="color:var(--accent);text-decoration:underline">plastk1206.github.io/q/Q26052…</span>
+            </div>
+            <div class="typing"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== APPROACH ===== -->
+  <div class="approach" id="approach">
+    <div class="approach-grid">
+      <div>
+        <div class="label" style="color:var(--gold)">OUR APPROACH</div>
+        <h2 style="margin-top:18px">三個原則，<em>不會變的</em></h2>
+        <p class="a-sub">不管未來我們做什麼工具，這三件事永遠是底線。如果做不到、寧可不做這個工具。</p>
+      </div>
+      <div class="approach-items">
+        <div class="a-item">
+          <div class="ai-no">01</div>
+          <div>
+            <h4>能零月費就絕不收訂閱費</h4>
+            <p>前 4 個工具<strong>建置完成後完全零月費</strong>，沒有訂閱、沒有抽成、沒有額外費用。第 5 個 LINE AI 工具需要少量月成本維持運作，但我們會用最低的方式幫你串好，每月成本可能比你少接一通無效電話還便宜。<strong>我們不靠把客戶綁住賺錢</strong>，靠把客戶服務好賺接案費。</p>
+          </div>
+        </div>
+        <div class="a-item">
+          <div class="ai-no">02</div>
+          <div>
+            <h4>你的資料永遠在你的帳號</h4>
+            <p>沒有「我們的伺服器」這種東西。所有資料都存在你自己的雲端帳號裡、所有程式碼都在你自己的代碼倉庫裡。我們消失了，工具還能繼續用。需要修改可以找任何一個工程師接手——這是承諾、不是話術。</p>
+          </div>
+        </div>
+        <div class="a-item">
+          <div class="ai-no">03</div>
+          <div>
+            <h4>每個工具都先自己用三個月</h4>
+            <p>報價系統先在三民路案跑通了才釋出、磁磚排版先用在自己的工地才開放給師傅。<strong>不會釋出沒驗證過的東西</strong>。如果你看到我們的工具在公開列表，代表我們自己已經依賴它運作。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="about">
+  <div class="about-text reveal">
+    <div class="section-head" style="margin-bottom:36px;text-align:center">
+      <div class="label" style="display:inline-block">ABOUT THE STUDIO</div>
+      <h2 style="margin-top:18px;text-align:center">一間會寫程式的<em>裝修工作室</em></h2>
+    </div>
+    <div class="about-prose">
+      <p>
+        壹所寓研是一間經營多年的裝修設計工作室，在桃園。我們每天在工地、跟客戶談報價、跟師傅對品項規格、開 Excel 改報價單改到深夜。
+      </p>
+      <p>
+        從某一天開始，我們把這些痛點一個一個寫成工具，自己用。<strong>用著用著朋友來借、再然後同業來問「能不能幫我建一套」</strong>。於是有了壹所寓研工具集。
+      </p>
+      <p>
+        我們不是 SaaS 公司、不是科技新創——是一間工作室在解自己的問題，順便幫其他跟我們一樣的工作室解問題。<strong>每個工具都先用在自己身上三個月以上才釋出</strong>。如果連我們自己都不用，沒道理賣給你。
+      </p>
+    </div>
+    <div class="a-stats">
+      <div class="a-stat">
+        <div class="v">8<small>年+</small></div>
+        <div class="l">裝修設計實戰經驗</div>
+      </div>
+      <div class="a-stat">
+        <div class="v">10<small>+ 個</small></div>
+        <div class="l">已規劃工具</div>
+      </div>
+      <div class="a-stat">
+        <div class="v">2<small>個</small></div>
+        <div class="l">已上線運作中</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA FINAL ===== -->
+<div class="cta-final" id="contact">
+  <div class="cta-final-inner">
+    <h2>沒有頭緒<em>可以挑哪個工具</em>？</h2>
+    <p>免費 30 分鐘聊聊。把你目前的工作流程說一遍，我看看哪個工具最快幫你省時間。沒有業務話術，談得來再合作。</p>
+    <div class="ctas">
+      <a href="https://line.me/" class="btn">LINE 直接聊 <span class="arrow">→</span></a>
+      <a href="mailto:your-email@example.com" class="btn ghost">寄信給我</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="firm">壹所寓研空間設計有限公司</div>
+  <div>YI SUO YU YAN SPACE DESIGN · TAIWAN</div>
+  <div class="copy">© 2026 STUDIO TOOLS · ALL RIGHTS RESERVED</div>
+</footer>
+
+<script>
+  // ===== Mouse-tracking parallax on hero stack =====
+  const stack = document.getElementById('hero-stack');
+  const heroSection = document.querySelector('.hero');
+  if (stack && heroSection && window.matchMedia('(pointer:fine)').matches) {
+    heroSection.addEventListener('mousemove', e => {
+      // pause parallax while user is hovering a specific tile
+      if (stack.querySelector('.tool-tile:hover')) return;
+      const rect = heroSection.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      stack.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+    });
+    heroSection.addEventListener('mouseleave', () => {
+      stack.style.transform = '';
+    });
+  }
+
+  // ===== Generate tile grid pattern for hero =====
+  function generateTileGrid(elementId, cols, rows, classes) {
+    const grid = document.getElementById(elementId);
+    if (!grid) return;
+    const total = cols * rows;
+    let html = '';
+    for (let i = 0; i < total; i++) {
+      const r = Math.random();
+      let cls = '';
+      if (r < 0.55) cls = classes[0];
+      else if (r < 0.85) cls = classes[1];
+      else cls = classes[2];
+      html += `<div class="${cls}"></div>`;
+    }
+    grid.innerHTML = html;
+  }
+  generateTileGrid('tile-grid-1', 8, 6, ['t-a','t-b','t-c']);
+  generateTileGrid('tile-grid-preview', 10, 7, ['pa','pb','']);
+
+  // ===== Reveal on scroll =====
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ===== Smooth scroll for nav links =====
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

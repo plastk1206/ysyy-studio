@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把你的客戶資料 + 報價單，搬上雲端 — 壹所寓研</title>
+<meta name="description" content="5 分鐘建一份精美雲端報價單。客戶看的是乾淨網址，你管的是案件搜尋。建置完零月費、無訂閱抽成。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* === THEME PALETTES === */
+  :root,[data-theme="paper"]{
+    --ink:#1a1a1a; --paper:#fafaf7; --line:#d8d4c8; --muted:#7a7568;
+    --accent:#8b3a2a; --accent-soft:#f3ebe4; --hover:#f1ede2; --gold:#a8853a;
+  }
+  [data-theme="midnight"]{
+    --ink:#0f1a2e; --paper:#f4f6fa; --line:#c8d0dc; --muted:#5a6478;
+    --accent:#3a5a9e; --accent-soft:#e3eaf5; --hover:#eaeef5; --gold:#9b8d5a;
+  }
+  [data-theme="terracotta"]{
+    --ink:#2c1810; --paper:#faf2e8; --line:#d9c4a8; --muted:#7a5f48;
+    --accent:#b04a2c; --accent-soft:#f5e3d4; --hover:#f0e2cc; --gold:#c89b58;
+  }
+  [data-theme="forest"]{
+    --ink:#1a2820; --paper:#f6f4ec; --line:#c8cdb8; --muted:#5a6852;
+    --accent:#3d6149; --accent-soft:#e5ecd9; --hover:#ecefdf; --gold:#a89260;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',-apple-system,sans-serif;font-weight:400;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+  h1,h2,h3,h4{font-family:'Noto Serif TC',serif;font-weight:700;letter-spacing:.02em;line-height:1.3}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background-image:radial-gradient(circle at 1px 1px, rgba(26,26,26,.04) 1px, transparent 0);
+    background-size:24px 24px;
+  }
+
+  /* theme switcher */
+  .theme-switch{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;gap:6px;background:var(--paper);border:1px solid var(--ink);padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+  .theme-switch button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .15s}
+  .theme-switch button:hover{transform:scale(1.15)}
+  .theme-switch button.active{border-color:var(--ink)}
+  .theme-switch button[data-t="paper"]{background:#8b3a2a}
+  .theme-switch button[data-t="midnight"]{background:#3a5a9e}
+  .theme-switch button[data-t="terracotta"]{background:#b04a2c}
+  .theme-switch button[data-t="forest"]{background:#3d6149}
+
+  /* NAV */
+  .nav{position:sticky;top:0;background:color-mix(in srgb, var(--paper) 92%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:50;padding:14px 28px;display:flex;align-items:center;gap:24px}
+  .nav .brand{display:flex;align-items:baseline;gap:14px}
+  .nav .logo{font-family:'Noto Serif TC',serif;font-weight:900;font-size:22px;letter-spacing:.06em}
+  .nav .logo-sub{font-size:11px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase}
+  .nav .right{margin-left:auto;display:flex;gap:18px;align-items:center}
+  .nav .right a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.05em;transition:color .15s}
+  .nav .right a:hover{color:var(--ink)}
+  .nav .cta{background:var(--ink);color:var(--paper);padding:9px 18px;font-size:13px;letter-spacing:.05em}
+  .nav .cta:hover{background:var(--accent);color:#fff}
+
+  /* HERO */
+  .hero{padding:90px 28px 110px;max-width:1100px;margin:0 auto;position:relative}
+  .hero .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;color:var(--accent);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:12px}
+  .hero .eyebrow::before{content:'';width:30px;height:1px;background:var(--accent)}
+  .hero h1{font-size:60px;letter-spacing:-.01em;line-height:1.1;margin-bottom:28px;font-weight:900}
+  .hero h1 .ink-line{display:block;color:var(--ink)}
+  .hero h1 .accent-line{display:block;color:var(--accent);font-style:italic;font-weight:500;font-size:42px;margin-top:8px}
+  .hero .lede{font-size:18px;line-height:1.8;color:var(--muted);max-width:600px;margin-bottom:40px}
+  .hero .lede strong{color:var(--ink);font-weight:500}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:14px 28px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-family:inherit;font-size:14px;cursor:pointer;letter-spacing:.06em;text-decoration:none;transition:all .15s}
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.accent:hover{background:transparent;color:var(--accent)}
+
+  .hero .stamp{position:absolute;top:120px;right:40px;border:2px solid var(--accent);color:var(--accent);padding:18px 28px;font-family:'Noto Serif TC',serif;font-weight:700;font-size:13px;letter-spacing:.3em;transform:rotate(8deg);text-align:center;line-height:1.6}
+  .hero .stamp small{display:block;font-size:10px;letter-spacing:.4em;color:var(--gold);margin-top:6px}
+
+  /* SECTIONS */
+  section{max-width:1100px;margin:0 auto;padding:80px 28px}
+  .section-head{margin-bottom:60px}
+  .section-head .label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;margin-bottom:14px}
+  .section-head h2{font-size:40px;line-height:1.15;letter-spacing:-.005em}
+  .section-head .sub{font-size:16px;color:var(--muted);margin-top:14px;max-width:680px}
+
+  /* WHAT YOU GET */
+  .three-things{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .thing{background:var(--paper);padding:36px 28px;display:flex;flex-direction:column;gap:14px}
+  .thing .step-no{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:.2em}
+  .thing h3{font-size:20px;line-height:1.4}
+  .thing p{color:var(--muted);font-size:14px;line-height:1.75}
+  .thing .visual{height:60px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);background:var(--accent-soft);margin-top:10px;padding:0 12px;text-align:center}
+
+  /* PAIN POINTS */
+  .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .pain{background:var(--paper);padding:34px;display:flex;flex-direction:column;gap:14px}
+  .pain .icon{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:.2em}
+  .pain h3{font-size:20px;line-height:1.35}
+  .pain p{color:var(--muted);font-size:14px;line-height:1.7}
+
+  /* TECH COMPARISON */
+  .tech-compare{margin-top:30px}
+  .compare-table{width:100%;border-collapse:collapse;background:var(--paper);font-size:14px}
+  .compare-table th{background:var(--ink);color:var(--paper);padding:16px 18px;text-align:left;font-family:'Noto Serif TC',serif;font-weight:700;font-size:13px;letter-spacing:.05em;border-right:1px solid #2a2a2a}
+  .compare-table th:last-child{border-right:none}
+  .compare-table th.featured{background:var(--accent)}
+  .compare-table td{padding:14px 18px;border-top:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}
+  .compare-table td:last-child{border-right:none}
+  .compare-table td.featured{background:var(--accent-soft)}
+  .compare-table td.dim{color:var(--muted)}
+  .compare-table td .v-good{color:var(--accent);font-weight:700}
+  .compare-table td .v-bad{color:var(--muted)}
+  .compare-table td.row-label{background:#fff;font-family:'Noto Serif TC',serif;font-weight:700;font-size:13px;width:160px;color:var(--ink)}
+  .compare-note{margin-top:18px;padding:18px 24px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:14px;line-height:1.75;color:var(--ink)}
+  .compare-note strong{font-family:'Noto Serif TC',serif}
+
+  /* DECISION TREE */
+  .decision{background:var(--ink);color:var(--paper);padding:60px 40px;margin:50px 0;border-radius:0}
+  .decision h3{font-size:22px;color:var(--paper);margin-bottom:8px}
+  .decision .dec-sub{color:#b8b3a3;font-size:13px;margin-bottom:32px}
+  .dec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .dec-card{background:#2a2a2a;padding:24px;display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--gold)}
+  .dec-card h4{font-size:15px;color:var(--gold);letter-spacing:.05em}
+  .dec-card .scenario{font-size:13px;color:#c9c2b0;line-height:1.7;min-height:60px}
+  .dec-card .pick{padding-top:14px;border-top:1px dashed #444;margin-top:auto}
+  .dec-card .pick .label{font-size:10px;letter-spacing:.2em;color:#888;font-family:'JetBrains Mono',monospace}
+  .dec-card .pick .name{font-family:'Noto Serif TC',serif;font-size:16px;color:var(--paper);font-weight:700;margin-top:4px}
+
+  /* PROCESS */
+  .flow{background:var(--ink);color:var(--paper);padding:80px 28px;margin:60px 0}
+  .flow-inner{max-width:1100px;margin:0 auto}
+  .flow .section-head .label{color:var(--gold)}
+  .flow .section-head h2{color:var(--paper)}
+  .flow .section-head .sub{color:#b8b3a3}
+  .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2a2a2a;border:1px solid #2a2a2a}
+  .step{background:var(--ink);padding:32px 24px;display:flex;flex-direction:column;gap:14px}
+  .step .step-no{font-family:'JetBrains Mono',monospace;font-size:48px;line-height:1;color:var(--gold);font-weight:600;letter-spacing:-.02em}
+  .step h3{font-size:17px;color:var(--paper)}
+  .step p{font-size:13px;color:#b8b3a3;line-height:1.7}
+  .step .step-time{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-top:auto;padding-top:10px;border-top:1px dashed #3a3a3a}
+
+  /* PRICING */
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+  .price-card{background:var(--paper);border:1px solid var(--line);padding:36px 28px;position:relative;transition:all .2s}
+  .price-card:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .price-card.featured{border:2px solid var(--ink);position:relative}
+  .price-card.featured::before{content:'最熱門';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:4px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em}
+  .price-card h3{font-size:20px;margin-bottom:8px}
+  .price-card .tagline{color:var(--muted);font-size:13px;margin-bottom:24px;min-height:40px}
+  .price-card .price{display:flex;align-items:baseline;gap:6px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px dashed var(--line)}
+  .price-card .price .amt{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-size:42px;font-weight:600;color:var(--ink);line-height:1}
+  .price-card .price .unit{font-size:13px;color:var(--muted)}
+  .price-card ul{list-style:none}
+  .price-card li{padding:8px 0;font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+  .price-card li::before{content:'✓';color:var(--accent);font-weight:bold;font-family:'JetBrains Mono',monospace}
+  .price-card .pick{margin-top:28px;width:100%;text-align:center}
+
+  /* FAQ */
+  .faq-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:20px}
+  .faq{padding:22px 0;border-bottom:1px solid var(--line)}
+  .faq summary{font-family:'Noto Serif TC',serif;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'＋';color:var(--muted);font-size:20px;transition:transform .2s}
+  .faq[open] summary::after{content:'−'}
+  .faq .a{padding-top:14px;color:var(--muted);font-size:14px;line-height:1.85}
+  .faq .a code{background:var(--accent-soft);padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)}
+
+  /* CONTACT FORM */
+  .contact-section{background:var(--ink);color:var(--paper);padding:80px 28px;margin-top:40px;position:relative;overflow:hidden}
+  .contact-section::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.04) 1px, transparent 0);background-size:24px 24px;pointer-events:none}
+  .contact-wrap{max-width:780px;margin:0 auto;position:relative}
+  .contact-wrap h2{font-size:42px;line-height:1.2;margin-bottom:18px;color:var(--paper);text-align:center}
+  .contact-wrap h2 em{color:var(--gold);font-style:italic;font-weight:500}
+  .contact-wrap p.intro{color:#b8b3a3;font-size:15px;text-align:center;margin-bottom:48px;line-height:1.8}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .form-field{display:flex;flex-direction:column}
+  .form-field.full{grid-column:1/-1}
+  .form-field label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:8px;font-weight:600}
+  .form-field label .req{color:#e88f3c}
+  .form-field input,
+  .form-field select,
+  .form-field textarea{background:#2a2a2a;color:var(--paper);border:1px solid #444;padding:12px 14px;font-family:inherit;font-size:14px;border-radius:0;width:100%;transition:border-color .15s}
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus{outline:none;border-color:var(--gold);background:#333}
+  .form-field textarea{min-height:120px;resize:vertical;line-height:1.6}
+  .form-field select{cursor:pointer}
+  .form-actions{margin-top:30px;text-align:center}
+  .submit-btn{background:var(--gold);color:var(--ink);border:none;padding:16px 40px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:all .15s;border:1px solid var(--gold)}
+  .submit-btn:hover{background:transparent;color:var(--gold)}
+  .submit-btn:disabled{opacity:.5;cursor:wait}
+  .form-status{margin-top:18px;font-size:13px;letter-spacing:.05em;min-height:20px}
+  .form-status.ok{color:#4ade80}
+  .form-status.err{color:#f87171}
+  .contact-fallback{margin-top:36px;padding-top:30px;border-top:1px dashed #444;text-align:center;color:#888;font-size:12px;letter-spacing:.15em}
+  .contact-fallback a{color:var(--gold);text-decoration:none;margin:0 14px}
+  .contact-fallback a:hover{color:var(--paper)}
+
+  /* FOOTER */
+  footer{padding:36px 28px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;letter-spacing:.1em}
+  footer .firm{font-family:'Noto Serif TC',serif;color:var(--ink);font-size:14px;font-weight:700;letter-spacing:.05em;margin-bottom:6px}
+
+  @media (max-width:900px){
+    .hero{padding:60px 24px 80px}
+    .hero h1{font-size:40px}
+    .hero h1 .accent-line{font-size:28px}
+    .hero .stamp{position:static;display:inline-block;margin-top:30px;transform:rotate(0)}
+    .three-things,.pain-grid,.flow-grid,.pricing-grid,.dec-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .section-head h2{font-size:28px}
+    .contact-wrap h2{font-size:28px}
+    .nav{padding:12px 18px}
+    .nav .right a:not(.cta){display:none}
+    section{padding:60px 24px}
+    .compare-table{font-size:12px}
+    .compare-table th,.compare-table td{padding:10px 12px}
+    .compare-table td.row-label{width:auto}
+    .decision{padding:40px 24px}
+    .theme-switch{bottom:14px;right:14px;padding:5px}
+    .theme-switch button{width:24px;height:24px}
+  }
+</style>
+</head>
+<body data-theme="paper">
+
+<div class="theme-switch" id="theme-switch">
+  <button data-t="paper" title="紙感黑金" class="active"></button>
+  <button data-t="midnight" title="午夜藍"></button>
+  <button data-t="terracotta" title="陶土紅"></button>
+  <button data-t="forest" title="森林綠"></button>
+</div>
+
+<nav class="nav">
+  <div class="brand">
+    <div>
+      <div class="logo">壹所寓研</div>
+      <div class="logo-sub">YI SUO YU YAN · STUDIO</div>
+    </div>
+  </div>
+  <div class="right">
+    <a href="#what">我能幫你做什麼</a>
+    <a href="#compare">為什麼選我們</a>
+    <a href="#pricing">價格</a>
+    <a href="#contact" class="btn cta">免費諮詢</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">CLOUD QUOTATION + CRM</div>
+  <h1>
+    <span class="ink-line">客戶資料 + 報價單</span>
+    <span class="ink-line">線上化</span>
+    <span class="accent-line">給客戶看的，就是一個乾淨網址</span>
+  </h1>
+  <p class="lede">
+    不需要學新軟體、不需要每月繳訂閱費。<strong>所有資料都在你自己的雲端帳號裡</strong>，你在後台改，客戶看到的網址永遠是最新版。手機、電腦、平板都能編輯，自動同步。
+  </p>
+  <div class="hero-ctas">
+    <a href="#what" class="btn">看看我能做什麼</a>
+    <a href="#contact" class="btn ghost">直接聊聊</a>
+  </div>
+  <div class="stamp">
+    零月費<br>
+    <small>NO SUBSCRIPTION</small>
+  </div>
+</section>
+
+<!-- WHAT YOU GET (三個東西) -->
+<section id="what">
+  <div class="section-head">
+    <div class="label">三件事就解決</div>
+    <h2>你會拿到的，就這三樣</h2>
+    <p class="sub">不是給你一份複雜的軟體要學三天才會用。我幫你把這三件事串起來，給你三個連結，就上線了。</p>
+  </div>
+
+  <div class="three-things">
+    <div class="thing">
+      <div class="step-no">01 · 客戶資料庫</div>
+      <h3>所有客戶的聯絡方式 + 案件紀錄</h3>
+      <p>客戶名稱、電話、地址、過往案件、報價總額——三年前的客戶輸入電話末四碼就能查到。資料完全在你自己的雲端帳號下，你擁有所有權限。</p>
+      <div class="visual">📊 你的客戶資料庫</div>
+    </div>
+    <div class="thing">
+      <div class="step-no">02 · 線上報價單</div>
+      <h3>建一份報價只要 5 分鐘</h3>
+      <p>內建你的常用品項與單價。新客戶來就「複製舊案」改數量。手機就能編輯、自動算總價、自動分期。</p>
+      <div class="visual">🌐 編輯網址 · 只有你能進</div>
+    </div>
+    <div class="thing">
+      <div class="step-no">03 · 客戶版公開連結</div>
+      <h3>LINE 一個網址給客戶</h3>
+      <p>客戶點開看到的是乾淨的專業報價單，沒有編輯按鈕。你後台改任何東西，他重新整理就是最新版。</p>
+      <div class="visual">🔗 分享網址 · 給客戶看的</div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section>
+  <div class="section-head">
+    <div class="label">為什麼你需要這個</div>
+    <h2>你的報價單，現在是不是這樣？</h2>
+  </div>
+  <div class="pain-grid">
+    <div class="pain">
+      <div class="icon">01 / 痛點</div>
+      <h3>每次改一個品項，整份 Excel 重寄一次</h3>
+      <p>客戶說「那個磁磚換一下」，你打開檔案、改數字、另存新檔、加版本號、LINE 傳一次、客戶又問「我打開錯版本了嗎？」——一整個下午就沒了。</p>
+    </div>
+    <div class="pain">
+      <div class="icon">02 / 痛點</div>
+      <h3>客戶問「上次那個案子，總價多少？」</h3>
+      <p>你翻電腦、翻雲端硬碟、翻 LINE 紀錄。半年前的案件分散在十幾個資料夾。下次接到類似的案，常用品項全要重新打。</p>
+    </div>
+    <div class="pain">
+      <div class="icon">03 / 痛點</div>
+      <h3>想用 ERP？月費太貴用不到</h3>
+      <p>市面上的工程管理軟體月費 $2,000 起跳，功能複雜到要受訓三天。你只是想要「線上報價單」，不需要客製化儀表板和 BI 圖表。</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="compare">
+  <div class="section-head">
+    <div class="label">我們的方案 vs 你目前在用的工具</div>
+    <h2>為什麼別的方法<br>都不夠好？</h2>
+    <p class="sub">市面上能用來做報價的工具不少：Excel、傳統 ERP、訂閱制 SaaS。各有各的痛點。下面是我們做了 50+ 份報價單、訪談 20+ 位工作室主之後整理出的對比。</p>
+  </div>
+
+  <div class="tech-compare">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width:160px">比較項目</th>
+          <th class="featured">壹所寓研雲端報價 ✨</th>
+          <th>Excel / Numbers</th>
+          <th>傳統 ERP 系統</th>
+          <th>訂閱制 SaaS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">每月費用</td>
+          <td class="featured"><span class="v-good">NT$ 0</span><br><span class="dim">僅一次性建置費</span></td>
+          <td><span class="v-good">免費</span></td>
+          <td><span class="dim">NT$ 5,000+/月<br>+ 建置費 NT$ 30 萬</span></td>
+          <td><span class="dim">NT$ 800-3,000 / 月<br>綁約 1-2 年</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">客戶看到的樣子</td>
+          <td class="featured"><span class="v-good">乾淨網址 · 手機開即看</span></td>
+          <td><span class="v-bad">Excel 附件 · 要下載</span></td>
+          <td>登入後台 · 流程繁瑣</td>
+          <td>網址 · 但帶平台 Logo</td>
+        </tr>
+        <tr>
+          <td class="row-label">改報價的速度</td>
+          <td class="featured"><span class="v-good">直接改 · 客戶秒看最新版</span></td>
+          <td><span class="v-bad">改 → 另存 → 重寄</span></td>
+          <td>多步驟操作</td>
+          <td>✓ 即時改</td>
+        </tr>
+        <tr>
+          <td class="row-label">搜尋 3 年前的案子</td>
+          <td class="featured"><span class="v-good">電話末 4 碼秒查</span></td>
+          <td><span class="v-bad">翻資料夾</span></td>
+          <td>✓ 但慢</td>
+          <td>✓</td>
+        </tr>
+        <tr>
+          <td class="row-label">月營收 / 對帳</td>
+          <td class="featured"><span class="v-good">資料完全你的 · 任意分析</span></td>
+          <td>自己拉樞紐分析</td>
+          <td>內建報表</td>
+          <td>內建報表 · 但離開平台帶不走</td>
+        </tr>
+        <tr>
+          <td class="row-label">資料屬於誰</td>
+          <td class="featured"><span class="v-good">100% 你的</span></td>
+          <td class="featured">你的</td>
+          <td>第三方資料庫</td>
+          <td><span class="v-bad">平台所有</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">學習成本</td>
+          <td class="featured"><span class="v-good">30 分鐘上線教學</span></td>
+          <td class="featured">已會</td>
+          <td>受訓 3 天</td>
+          <td>受訓 1 天</td>
+        </tr>
+        <tr>
+          <td class="row-label">適合誰</td>
+          <td class="featured"><span class="v-good">1-5 人的小型工作室</span></td>
+          <td>1 人接案、案件量少</td>
+          <td>10 人以上、營收破千萬</td>
+          <td>有預算養訂閱、人多</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="compare-note">
+    <strong>底層原理</strong>：我們使用業界成熟、且能讓你「資料 100% 自有」的雲端基礎建設。具體用哪些技術屬於建置內容的一部分，建置完成後會在交付教學會議上完整告訴你，方便你日後自行接手維護。
+  </div>
+</section>
+
+<!-- DECISION TREE -->
+<section>
+  <div class="section-head">
+    <div class="label">幫你判斷選哪個方案</div>
+    <h2>根據你的接案量，選對應方案</h2>
+  </div>
+  <div class="decision">
+    <h3>你一個月接幾單？</h3>
+    <p class="dec-sub">不同接單量適合不同方案。先估自己每個月會建幾筆報價單，再對應下面：</p>
+    <div class="dec-grid">
+      <div class="dec-card">
+        <h4>＜ 5 單 / 月</h4>
+        <div class="scenario">兼職、剛起步、案件單純。建報價偶爾發生，主要還是想要「給客戶看的乾淨版」。</div>
+        <div class="pick">
+          <div class="label">建議方案</div>
+          <div class="name">基礎方案 · NT$ 20,000</div>
+        </div>
+      </div>
+      <div class="dec-card">
+        <h4>5 ～ 30 單 / 月</h4>
+        <div class="scenario">全職接案、有穩定客流、案件涵蓋多分類。需要搜尋、複製、案件管理。</div>
+        <div class="pick">
+          <div class="label">建議方案</div>
+          <div class="name">專業方案 · NT$ 28,000</div>
+        </div>
+      </div>
+      <div class="dec-card">
+        <h4>＞ 30 單 / 月</h4>
+        <div class="scenario">小型工作室、多人協作、要追蹤工程進度、客戶要在線簽認。需要更深的整合。</div>
+        <div class="pick">
+          <div class="label">建議方案</div>
+          <div class="name">客製方案 · NT$ 50,000+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<div class="flow">
+  <div class="flow-inner">
+    <div class="section-head">
+      <div class="label">合作流程</div>
+      <h2>從付款到上線，只要 7 天</h2>
+      <p class="sub">完全不用你寫一行程式碼，也不用碰任何技術細節。我把全部建好，最後給你三個東西：管理網址、客戶分享網址、資料庫存取連結。</p>
+    </div>
+    <div class="flow-grid">
+      <div class="step">
+        <div class="step-no">01</div>
+        <h3>需求訪談 30 分鐘</h3>
+        <p>線上會議聊清楚你的報價格式、目前哪幾大分類、單價結構。我會請你提供 1-2 份過去的報價單作為範本。</p>
+        <div class="step-time">DAY 1</div>
+      </div>
+      <div class="step">
+        <div class="step-no">02</div>
+        <h3>建置雲端基礎</h3>
+        <p>建立你專屬的雲端資料庫與後端服務，設定權限。完成後資料庫完全在你的帳號下，永久所有權。</p>
+        <div class="step-time">DAY 2-3</div>
+      </div>
+      <div class="step">
+        <div class="step-no">03</div>
+        <h3>客製化你的介面</h3>
+        <p>把你過往報價單的分類、品項、單價全部建進系統。介面字體配色可加上你的品牌色調與 Logo。</p>
+        <div class="step-time">DAY 4-6</div>
+      </div>
+      <div class="step">
+        <div class="step-no">04</div>
+        <h3>上線 + 30 分鐘教學</h3>
+        <p>系統部署到網路。30 分鐘教學會議帶你跑一次：新增、編輯、搜尋、複製、分享。錄影留存。</p>
+        <div class="step-time">DAY 7</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-head">
+    <div class="label">方案與價格</div>
+    <h2>不綁約、不收月費，<br>一次付清擁有完整系統</h2>
+    <p class="sub">所有方案都包含建置、介面客製、教學、Bug 修正保固。系統建置完成後資料庫完全在你的帳號下，永久所有權。</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <h3>基礎方案</h3>
+      <p class="tagline">適合剛起步、品項簡單的接案者</p>
+      <div class="price"><span class="amt">20,000</span><span class="unit">NT$</span></div>
+      <ul>
+        <li>單一表格報價，最多 20 個常用品項</li>
+        <li>客戶分享網址（乾淨版）</li>
+        <li>案件搜尋（客戶 / 電話 / 地址）</li>
+        <li>列印 / PDF 匯出</li>
+        <li>30 分鐘上線教學</li>
+        <li>1 個月 Bug 修正保固</li>
+      </ul>
+      <a href="#contact" class="btn ghost pick">選擇基礎方案</a>
+    </div>
+    <div class="price-card featured">
+      <h3>專業方案</h3>
+      <p class="tagline">最多人選 — 涵蓋多分類、複雜計算</p>
+      <div class="price"><span class="amt">28,000</span><span class="unit">NT$</span></div>
+      <ul>
+        <li>基礎方案全部功能</li>
+        <li>多分類報價（最多 20 大類、150 品項）</li>
+        <li>複製案件 / 範本管理</li>
+        <li>自動小計、稅金、分期付款</li>
+        <li>介面加入品牌色 + Logo</li>
+        <li>3 個月 Bug 修正保固</li>
+      </ul>
+      <a href="#contact" class="btn pick">選擇專業方案</a>
+    </div>
+    <div class="price-card">
+      <h3>客製方案</h3>
+      <p class="tagline">需要特殊功能或整合其他系統</p>
+      <div class="price"><span class="amt">50,000+</span><span class="unit">NT$</span></div>
+      <ul>
+        <li>專業方案全部功能</li>
+        <li>客戶留言 / 簽認 / Email 通知</li>
+        <li>工程進度追蹤、工作日誌</li>
+        <li>現場照片上傳、雲端相簿整合</li>
+        <li>6 個月 Bug 修正保固</li>
+        <li>專屬諮詢窗口</li>
+      </ul>
+      <a href="#contact" class="btn ghost pick">聊聊需求</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-head">
+    <div class="label">常見問題</div>
+    <h2>還有什麼想問的？</h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq">
+      <summary>系統真的每月零月費嗎？</summary>
+      <div class="a">是的。我們選用業界成熟、有大量免費額度的雲端服務作為基礎建設，提供的免費額度遠超過小型工作室的日常使用量。建置時收一次性費用，之後完全沒有訂閱或抽成。</div>
+    </details>
+    <details class="faq">
+      <summary>如果哪天你不做了，系統會掛掉嗎？</summary>
+      <div class="a">不會。系統建置完成後，所有資料都在你自己的雲端帳號裡，所有程式碼都在你自己的代碼倉庫裡。即使我們消失，你的系統依然正常運作。需要修改可以找任何一個工程師接手——我們會提供完整的交接文件。</div>
+    </details>
+    <details class="faq">
+      <summary>客戶看得到我的後台或定價結構嗎？</summary>
+      <div class="a">不會。客戶版網址只顯示你給他的那一筆內容，看不到其他客戶、看不到後台。每個報價有獨立隨機編號（如 <code>Q251118-A7K3</code>），即使猜也猜不到別人的。</div>
+    </details>
+    <details class="faq">
+      <summary>需要我自己準備什麼嗎？</summary>
+      <div class="a">確認下單後我會寄一份「客戶準備清單」給你，內容會列出需要的雲端帳號（都是免費註冊的）以及過去 1-2 份報價單作為範本。其他建置工作全部我來。</div>
+    </details>
+    <details class="faq">
+      <summary>建置完之後我可以自己改嗎？</summary>
+      <div class="a">當然可以。30 分鐘上線教學會議我會帶你看一遍系統結構，告訴你「改字體在哪、加品項在哪」。技術文件完整交付，當然，不想自己改也可以隨時找我們加購功能。</div>
+    </details>
+    <details class="faq">
+      <summary>我手機、平板、不同電腦都能編輯嗎？</summary>
+      <div class="a">可以。系統純網頁，任何裝置只要有瀏覽器就能用。你的編輯權限存在瀏覽器裡，第一次登入新裝置會需要輸入一次密碼（30 秒），之後就記住。客戶不需要任何登入。</div>
+    </details>
+    <details class="faq">
+      <summary>付款方式？可分期嗎？</summary>
+      <div class="a">收 50% 訂金開始、上線交付時付清。可以用銀行轉帳、街口、Line Pay。需要開發票或合約都沒問題。</div>
+    </details>
+  </div>
+</section>
+
+<!-- CONTACT FORM -->
+<div class="contact-section" id="contact">
+  <div class="contact-wrap">
+    <h2>準備好<em>把報價單搬上雲端</em>了嗎？</h2>
+    <p class="intro">填一下表單，我會在 24 小時內回覆，安排免費 30 分鐘需求訪談。沒有業務話術、沒有強迫推銷，只是聊聊看你的需求適不適合這套方案。</p>
+
+    <form id="contact-form">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>你的名字 <span class="req">*</span></label>
+          <input type="text" name="name" required placeholder="王小明">
+        </div>
+        <div class="form-field">
+          <label>聯絡方式 <span class="req">*</span></label>
+          <input type="text" name="contact" required placeholder="Email、LINE ID、或電話">
+        </div>
+        <div class="form-field">
+          <label>公司 / 工作室名稱</label>
+          <input type="text" name="company" placeholder="（可不填）">
+        </div>
+        <div class="form-field">
+          <label>你的行業</label>
+          <select name="industry">
+            <option value="">— 請選擇 —</option>
+            <option>裝修 / 室內設計</option>
+            <option>工程 / 營造</option>
+            <option>設計接案 / 軟體開發</option>
+            <option>顧問 / 服務業</option>
+            <option>手作 / 工藝</option>
+            <option>餐飲 / 食品</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>有興趣的方案</label>
+          <select name="plan">
+            <option value="">— 還在了解中 —</option>
+            <option>基礎方案 NT$ 20,000</option>
+            <option>專業方案 NT$ 28,000</option>
+            <option>客製方案 NT$ 50,000+</option>
+            <option>還不確定，想先聊聊</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>預計接案量</label>
+          <select name="volume">
+            <option value="">— 請選擇 —</option>
+            <option>＜ 5 單 / 月</option>
+            <option>5 ～ 30 單 / 月</option>
+            <option>＞ 30 單 / 月</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>跟我說說你的需求</label>
+          <textarea name="message" placeholder="例如：「我做裝修設計，每個月接 10 單左右，目前都用 Excel 寄給客戶。希望客戶能在線上看報價、我能直接搜尋舊客戶。」"></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="submit-btn" type="submit" id="submit-btn">送出諮詢</button>
+        <div class="form-status" id="form-status"></div>
+      </div>
+    </form>
+
+    <div class="contact-fallback">
+      或直接聯絡：
+      <a href="https://line.me/" target="_blank">LINE</a> ·
+      <a href="mailto:your-email@example.com">Email</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="firm">壹所寓研空間設計有限公司</div>
+  <div>YI SUO YU YAN SPACE DESIGN · TAIWAN</div>
+</footer>
+
+<script>
+  // ======= Theme switcher =======
+  const savedTheme = localStorage.getItem('service_theme') || 'paper';
+  document.body.setAttribute('data-theme', savedTheme);
+  document.querySelectorAll('#theme-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.t === savedTheme);
+    b.onclick = () => {
+      document.body.setAttribute('data-theme', b.dataset.t);
+      localStorage.setItem('service_theme', b.dataset.t);
+      document.querySelectorAll('#theme-switch button').forEach(x => x.classList.toggle('active', x === b));
+    };
+  });
+
+  // ======= Smooth scroll =======
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    });
+  });
+
+  // ======= Contact form =======
+  // 設定你的 Apps Script Web App URL (部署 contact-handler.gs 後填入)
+  const CONTACT_API_URL = 'PASTE_YOUR_CONTACT_HANDLER_URL_HERE';
+
+  document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('submit-btn');
+    const status = document.getElementById('form-status');
+
+    if (CONTACT_API_URL === 'PASTE_YOUR_CONTACT_HANDLER_URL_HERE') {
+      status.textContent = '⚠ 表單尚未啟用（管理員未設定 API URL）';
+      status.className = 'form-status err';
+      return;
+    }
+
+    const data = {
+      name: form.name.value.trim(),
+      contact: form.contact.value.trim(),
+      company: form.company.value.trim(),
+      industry: form.industry.value,
+      plan: form.plan.value,
+      volume: form.volume.value,
+      message: form.message.value.trim(),
+      timestamp: new Date().toISOString(),
+      source: location.href
+    };
+
+    btn.disabled = true;
+    btn.textContent = '送出中…';
+    status.textContent = '';
+    status.className = 'form-status';
+
+    try {
+      const r = await fetch(CONTACT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || '送出失敗');
+      status.textContent = '✓ 已收到，24 小時內回覆你';
+      status.className = 'form-status ok';
+      form.reset();
+    } catch (err) {
+      status.textContent = '✗ 送出失敗，請直接 LINE 或 Email 我：' + err.message;
+      status.className = 'form-status err';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '送出諮詢';
+    }
+  });
+</script>
+</body>
+</html>
