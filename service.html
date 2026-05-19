@@ -87,13 +87,280 @@
   .section-head h2{font-size:40px;line-height:1.15;letter-spacing:-.005em}
   .section-head .sub{font-size:16px;color:var(--muted);margin-top:14px;max-width:680px}
 
-  /* WHAT YOU GET */
-  .three-things{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
-  .thing{background:var(--paper);padding:36px 28px;display:flex;flex-direction:column;gap:14px}
-  .thing .step-no{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:.2em}
-  .thing h3{font-size:20px;line-height:1.4}
-  .thing p{color:var(--muted);font-size:14px;line-height:1.75}
-  .thing .visual{height:60px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);background:var(--accent-soft);margin-top:10px;padding:0 12px;text-align:center}
+  /* WHAT YOU GET — 3 card stepper deck */
+  .three-things{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:32px;
+    margin-top:30px;
+    perspective:1400px;
+  }
+  .thing{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:32px 28px;
+    position:relative;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
+    box-shadow:0 1px 2px rgba(17,17,17,.04), 0 8px 24px rgba(17,17,17,.05), 0 24px 64px rgba(17,17,17,.03);
+    display:flex;flex-direction:column;gap:14px;
+    transform-style:preserve-3d;
+    cursor:default;
+    overflow:hidden;
+  }
+  .thing:hover{
+    transform:translateY(-8px) scale(1.02);
+    border-color:var(--accent);
+    box-shadow:0 4px 12px rgba(17,17,17,.06), 0 16px 48px rgba(17,17,17,.12), 0 48px 96px rgba(139,58,42,.1);
+    z-index:5;
+  }
+  .three-things:has(.thing:hover) .thing:not(:hover){opacity:.6;filter:saturate(.7)}
+
+  .thing .step-no{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:var(--accent);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .thing .step-no .step-circle{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:16px;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1), background .35s;
+  }
+  .thing:hover .step-circle{
+    background:var(--accent);color:#fff;
+    transform:rotate(-8deg) scale(1.1);
+  }
+  .thing h3{
+    font-size:20px;line-height:1.35;
+    font-family:'Noto Serif TC',serif;font-weight:700;
+    margin-top:4px;
+  }
+  .thing p{color:var(--muted);font-size:14px;line-height:1.75;margin:0}
+
+  .thing-preview{
+    margin-top:auto;
+    height:165px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    position:relative;
+    overflow:hidden;
+    transition:border-color .35s, background .35s;
+  }
+  .thing:hover .thing-preview{border-color:var(--accent);background:#fff}
+
+  /* ========= PREVIEW 1: search & filter animation ========= */
+  .preview-db{display:flex;flex-direction:column;gap:6px;height:100%}
+  .preview-db .db-search{
+    display:flex;align-items:center;gap:6px;
+    background:#fff;border:1px solid var(--line);
+    padding:5px 10px;border-radius:6px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    transition:border-color .35s;
+  }
+  .preview-db .db-search::before{content:'🔍';font-size:9px;opacity:.5}
+  .preview-db .db-search .typed{color:var(--ink);min-height:14px;display:inline-block}
+  .preview-db .db-search .caret{
+    display:inline-block;width:1px;height:11px;background:var(--accent);
+    margin-left:1px;animation:blink 1s steps(2) infinite;vertical-align:middle;
+  }
+  @keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+  .thing:hover .preview-db .db-search{border-color:var(--accent)}
+  .thing:hover .preview-db .db-search .typed::after{
+    content:'';
+    animation:typeQuery 2.5s steps(4) forwards;
+  }
+  /* using counter-reset trick won't show chars; instead we use ::before swap technique */
+  /* Better: use individual span animations */
+
+  .preview-db .db-results{
+    display:flex;flex-direction:column;gap:3px;
+    flex:1;overflow:hidden;
+  }
+  .preview-db .db-row{
+    display:flex;justify-content:space-between;font-size:10px;padding:2px 4px;
+    border-radius:3px;
+    transform:translateY(0);opacity:1;
+    transition:opacity .35s, transform .35s, background .35s, color .35s;
+  }
+  .preview-db .db-row .name{font-family:'Noto Serif TC',serif;font-weight:500}
+  .preview-db .db-row .phone{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:9px}
+
+  /* on hover: filter rows. Only row with "2918" stays, others fade & shrink */
+  .thing:hover .preview-db .db-row{
+    animation:filterOut .6s ease-out forwards;
+  }
+  .thing:hover .preview-db .db-row[data-match="true"]{
+    animation:filterIn .6s ease-out forwards;
+    animation-delay:.7s;
+  }
+  @keyframes filterOut{
+    to{opacity:.15;transform:translateX(-4px) scale(.96)}
+  }
+  @keyframes filterIn{
+    0%{opacity:.15;transform:translateX(-4px) scale(.96);background:transparent;color:inherit}
+    50%{opacity:1;transform:translateX(0) scale(1)}
+    100%{opacity:1;transform:translateX(0) scale(1);background:var(--accent-soft);color:var(--accent);font-weight:700}
+  }
+  .thing:hover .preview-db .db-row[data-match="true"] .phone{color:var(--accent);font-weight:600}
+
+  /* Search "typed" text revealed char-by-char via CSS only — using max-width animation */
+  .preview-db .db-search .typed{
+    overflow:hidden;white-space:nowrap;
+    max-width:0;display:inline-block;vertical-align:bottom;
+    transition:max-width .8s steps(4);
+  }
+  .thing:hover .preview-db .db-search .typed{max-width:60px}
+
+  /* ========= PREVIEW 2: number rolling animation ========= */
+  .preview-edit{display:flex;flex-direction:column;gap:6px;height:100%}
+  .preview-edit .edit-row{display:flex;align-items:center;gap:8px;font-size:11px}
+  .preview-edit .edit-row .label{flex:1;color:var(--muted)}
+  .preview-edit .edit-row .val{
+    background:#fff;border:1px solid var(--line);padding:2px 8px;
+    font-family:'JetBrains Mono',monospace;border-radius:3px;font-size:10px;
+    min-width:38px;text-align:right;
+    transition:border-color .35s, color .35s;
+  }
+  .preview-edit .edit-total{
+    margin-top:auto;padding-top:8px;border-top:1.5px solid var(--ink);
+    display:flex;justify-content:space-between;
+    font-family:'Noto Serif TC',serif;font-weight:700;font-size:12px;
+    transition:border-color .35s;
+  }
+  .thing:hover .preview-edit .edit-total{border-top-color:var(--accent)}
+  .preview-edit .edit-total .amt{
+    color:var(--accent);font-family:'JetBrains Mono',monospace;
+    font-variant-numeric:tabular-nums;
+  }
+  .preview-edit .counter-val{
+    color:var(--accent);font-family:'JetBrains Mono',monospace;
+    font-variant-numeric:tabular-nums;
+    display:inline-block;
+    min-width:80px;text-align:right;
+  }
+
+  /* live-num: editing pulse for the cell being changed */
+  .preview-edit .val.live-num{
+    background:var(--accent-soft);color:var(--accent);
+    border-color:var(--accent);
+  }
+  .thing:hover .preview-edit .val.live-num{
+    animation:numPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes numPulse{
+    0%,100%{background:var(--accent-soft);transform:scale(1)}
+    50%{background:var(--accent);color:#fff;transform:scale(1.08)}
+  }
+
+  /* ========= PREVIEW 3: message-send animation ========= */
+  .preview-share{
+    display:flex;flex-direction:column;gap:4px;
+    height:100%;justify-content:flex-start;
+    background:linear-gradient(180deg, #f3f0e8 0%, #ebe7d8 100%);
+    margin:-14px;padding:10px 12px;
+  }
+  .preview-share .bubble{
+    max-width:88%;padding:4px 9px;border-radius:10px;
+    font-size:10px;line-height:1.4;
+    font-family:'Noto Sans TC',sans-serif;
+    opacity:0;transform:translateY(6px);
+  }
+  .preview-share .bubble.me{
+    align-self:flex-end;
+    background:#06c755;color:#fff;
+    border-bottom-right-radius:3px;
+  }
+  .preview-share .bubble.bot{
+    align-self:flex-start;
+    background:#fff;color:var(--ink);
+    border-bottom-left-radius:3px;
+    box-shadow:0 1px 2px rgba(0,0,0,.06);
+  }
+  .preview-share .bubble.link{
+    font-family:'JetBrains Mono',monospace;font-size:9px;
+    color:var(--accent);text-decoration:underline;
+  }
+
+  .thing:hover .preview-share .bubble{
+    animation:bubbleIn .4s ease-out forwards;
+  }
+  /* 5 bubbles staggered:
+     1: 0.15s — [me] 報價單已完成
+     2: 0.55s — [me] 連結
+     [typing appears @ 1.0s, lasts ~1.0s]
+     3: 2.1s — [bot] OK！收到了
+     4: 2.7s — [bot] 哇！真快速~ 😲
+  */
+  .thing:hover .preview-share .bubble:nth-child(1){animation-delay:.15s}
+  .thing:hover .preview-share .bubble:nth-child(2){animation-delay:.55s}
+  .thing:hover .preview-share .bubble:nth-child(4){animation-delay:2.1s}
+  .thing:hover .preview-share .bubble:nth-child(5){animation-delay:2.7s}
+
+  /* emoji bubble — emoji slightly larger and gets a tiny shake */
+  .preview-share .bubble.emoji{
+    font-size:11px;
+  }
+  .thing:hover .preview-share .bubble.emoji{
+    animation:bubbleIn .4s ease-out forwards, emojiShake .5s ease-in-out 3.1s 2;
+  }
+  @keyframes emojiShake{
+    0%,100%{transform:translateY(0) rotate(0)}
+    25%{transform:translateY(-2px) rotate(-3deg)}
+    50%{transform:translateY(0) rotate(0)}
+    75%{transform:translateY(-2px) rotate(3deg)}
+  }
+  @keyframes bubbleIn{
+    0%{opacity:0;transform:translateY(8px) scale(.92)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+
+  /* typing indicator (3 dots) */
+  .preview-share .typing{
+    align-self:flex-start;background:#fff;
+    padding:5px 10px;border-radius:10px;border-bottom-left-radius:3px;
+    display:inline-flex;gap:3px;
+    box-shadow:0 1px 2px rgba(0,0,0,.06);
+    opacity:0;
+  }
+  .preview-share .typing span{
+    width:4px;height:4px;border-radius:50%;background:#999;
+  }
+  .thing:hover .preview-share .typing{
+    animation:typingShow .4s ease-out 1.0s forwards, typingHide .3s ease-in 2.0s forwards;
+  }
+  @keyframes typingShow{
+    0%{opacity:0;transform:translateY(8px) scale(.92)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes typingHide{
+    0%{opacity:1;transform:translateY(0) scale(1);max-height:30px;margin:0}
+    100%{opacity:0;transform:translateY(-4px) scale(.92);max-height:0;padding:0;margin:0;overflow:hidden}
+  }
+  .thing:hover .preview-share .typing span{
+    animation:typingDot 1.2s infinite ease-in-out;
+  }
+  .thing:hover .preview-share .typing span:nth-child(2){animation-delay:.15s}
+  .thing:hover .preview-share .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes typingDot{
+    0%,60%,100%{opacity:.3;transform:translateY(0)}
+    30%{opacity:1;transform:translateY(-2px)}
+  }
+
+  /* connector line between cards (desktop only) */
+  @media (min-width:901px){
+    .three-things{position:relative}
+    .three-things::before{
+      content:'';position:absolute;
+      top:48px;left:5%;right:5%;height:1px;
+      background:linear-gradient(to right, transparent 0%, var(--line) 15%, var(--line) 85%, transparent 100%);
+      z-index:0;pointer-events:none;
+    }
+  }
 
   /* PAIN POINTS */
   .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -281,22 +548,51 @@
 
   <div class="three-things">
     <div class="thing">
-      <div class="step-no">01 · 客戶資料庫</div>
-      <h3>所有客戶的聯絡方式 + 案件紀錄</h3>
-      <p>客戶名稱、電話、地址、過往案件、報價總額——三年前的客戶輸入電話末四碼就能查到。資料完全在你自己的雲端帳號下，你擁有所有權限。</p>
-      <div class="visual">📊 你的客戶資料庫</div>
+      <div class="step-no"><span>STEP 01 · 客戶資料庫</span><span class="step-circle">D</span></div>
+      <h3>三年前的客戶秒查到</h3>
+      <p>客戶名稱、電話、地址、過往案件、報價總額——電話末四碼就能查到。資料完全在你自己的雲端帳號下。</p>
+      <div class="thing-preview">
+        <div class="preview-db">
+          <div class="db-search">
+            <span class="typed">2918</span><span class="caret"></span>
+          </div>
+          <div class="db-results">
+            <div class="db-row" data-match="false"><span class="name">林宅 · 三民路</span><span class="phone">0928-***-291</span></div>
+            <div class="db-row" data-match="false"><span class="name">王宅 · 重劃區</span><span class="phone">0935-***-477</span></div>
+            <div class="db-row" data-match="true"><span class="name">陳宅 · 三民路</span><span class="phone">0921-***-2918</span></div>
+            <div class="db-row" data-match="false"><span class="name">張公館 · 永和</span><span class="phone">0918-***-145</span></div>
+          </div>
+        </div>
+      </div>
     </div>
+
     <div class="thing">
-      <div class="step-no">02 · 線上報價單</div>
-      <h3>建一份報價只要 5 分鐘</h3>
-      <p>內建你的常用品項與單價。新客戶來就「複製舊案」改數量。手機就能編輯、自動算總價、自動分期。</p>
-      <div class="visual">🌐 編輯網址 · 只有你能進</div>
+      <div class="step-no"><span>STEP 02 · 線上報價單</span><span class="step-circle">Q</span></div>
+      <h3>5 分鐘建一份精美報價</h3>
+      <p>內建常用品項與單價。新客戶來就「複製舊案」改數量。手機就能編輯、自動算總價、自動分期。</p>
+      <div class="thing-preview">
+        <div class="preview-edit">
+          <div class="edit-row"><span class="label">水電工程</span><span class="val live-num">12</span></div>
+          <div class="edit-row"><span class="label">泥作壁地磚</span><span class="val">8</span></div>
+          <div class="edit-row"><span class="label">木作工程</span><span class="val">5</span></div>
+          <div class="edit-total"><span>含稅</span><span class="amt"><span id="cnt-total" class="counter-val">0</span></span></div>
+        </div>
+      </div>
     </div>
+
     <div class="thing">
-      <div class="step-no">03 · 客戶版公開連結</div>
+      <div class="step-no"><span>STEP 03 · 客戶版連結</span><span class="step-circle">S</span></div>
       <h3>LINE 一個網址給客戶</h3>
       <p>客戶點開看到的是乾淨的專業報價單，沒有編輯按鈕。你後台改任何東西，他重新整理就是最新版。</p>
-      <div class="visual">🔗 分享網址 · 給客戶看的</div>
+      <div class="thing-preview">
+        <div class="preview-share">
+          <div class="bubble me">陳先生 您好，報價單已完成</div>
+          <div class="bubble me link">plastk1206.github.io/q/Q260519-A7K3</div>
+          <div class="typing"><span></span><span></span><span></span></div>
+          <div class="bubble bot">OK！收到了</div>
+          <div class="bubble bot emoji">哇！真快速~ 😲</div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -643,8 +939,8 @@
 
     <div class="contact-fallback">
       或直接聯絡：
-      <a href="https://line.me/ti/p/~0928629750" target="_blank">LINE</a> ·
-      <a href="mailto:plastk1206@gmail.com">Email</a>
+      <a href="https://line.me/" target="_blank">LINE</a> ·
+      <a href="mailto:your-email@example.com">Email</a>
     </div>
   </div>
 </div>
@@ -655,6 +951,37 @@
 </footer>
 
 <script>
+  // ======= Number counter animation on hover (STEP 02) =======
+  (function(){
+    const counter = document.getElementById('cnt-total');
+    if (!counter) return;
+    const target = 3151103;
+    const fmt = n => '$ ' + Math.round(n).toLocaleString('en-US');
+    const card = counter.closest('.thing');
+    if (!card) return;
+    let raf, animating = false;
+    card.addEventListener('mouseenter', () => {
+      if (animating) return;
+      animating = true;
+      const duration = 1800;
+      const start = performance.now();
+      function tick(now){
+        const t = Math.min(1, (now - start) / duration);
+        // ease-out cubic
+        const eased = 1 - Math.pow(1 - t, 3);
+        counter.textContent = fmt(eased * target);
+        if (t < 1) raf = requestAnimationFrame(tick);
+        else animating = false;
+      }
+      raf = requestAnimationFrame(tick);
+    });
+    card.addEventListener('mouseleave', () => {
+      cancelAnimationFrame(raf);
+      animating = false;
+      counter.textContent = '0';
+    });
+  })();
+
   // ======= Theme switcher =======
   const savedTheme = localStorage.getItem('service_theme') || 'paper';
   document.body.setAttribute('data-theme', savedTheme);
