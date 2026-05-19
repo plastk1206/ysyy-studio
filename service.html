@@ -151,7 +151,7 @@
     overflow:hidden;
     transition:border-color .35s, background .35s;
   }
-  .thing:hover .thing-preview{border-color:var(--accent);background:#fff}
+  .thing.auto-play .thing-preview, .thing:hover .thing-preview{border-color:var(--accent);background:#fff}
 
   /* ========= PREVIEW 1: search & filter animation ========= */
   .preview-db{display:flex;flex-direction:column;gap:6px;height:100%}
@@ -169,8 +169,8 @@
     margin-left:1px;animation:blink 1s steps(2) infinite;vertical-align:middle;
   }
   @keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
-  .thing:hover .preview-db .db-search{border-color:var(--accent)}
-  .thing:hover .preview-db .db-search .typed::after{
+  .thing.auto-play .preview-db .db-search{border-color:var(--accent)}
+  .thing.auto-play .preview-db .db-search .typed::after{
     content:'';
     animation:typeQuery 2.5s steps(4) forwards;
   }
@@ -191,10 +191,10 @@
   .preview-db .db-row .phone{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:9px}
 
   /* on hover: filter rows. Only row with "2918" stays, others fade & shrink */
-  .thing:hover .preview-db .db-row{
+  .thing.auto-play .preview-db .db-row{
     animation:filterOut .6s ease-out forwards;
   }
-  .thing:hover .preview-db .db-row[data-match="true"]{
+  .thing.auto-play .preview-db .db-row[data-match="true"]{
     animation:filterIn .6s ease-out forwards;
     animation-delay:.7s;
   }
@@ -206,7 +206,7 @@
     50%{opacity:1;transform:translateX(0) scale(1)}
     100%{opacity:1;transform:translateX(0) scale(1);background:var(--accent-soft);color:var(--accent);font-weight:700}
   }
-  .thing:hover .preview-db .db-row[data-match="true"] .phone{color:var(--accent);font-weight:600}
+  .thing.auto-play .preview-db .db-row[data-match="true"] .phone{color:var(--accent);font-weight:600}
 
   /* Search "typed" text revealed char-by-char via CSS only — using max-width animation */
   .preview-db .db-search .typed{
@@ -214,7 +214,7 @@
     max-width:0;display:inline-block;vertical-align:bottom;
     transition:max-width .8s steps(4);
   }
-  .thing:hover .preview-db .db-search .typed{max-width:60px}
+  .thing.auto-play .preview-db .db-search .typed{max-width:60px}
 
   /* ========= PREVIEW 2: number rolling animation ========= */
   .preview-edit{display:flex;flex-direction:column;gap:6px;height:100%}
@@ -232,7 +232,7 @@
     font-family:'Noto Serif TC',serif;font-weight:700;font-size:12px;
     transition:border-color .35s;
   }
-  .thing:hover .preview-edit .edit-total{border-top-color:var(--accent)}
+  .thing.auto-play .preview-edit .edit-total{border-top-color:var(--accent)}
   .preview-edit .edit-total .amt{
     color:var(--accent);font-family:'JetBrains Mono',monospace;
     font-variant-numeric:tabular-nums;
@@ -249,7 +249,7 @@
     background:var(--accent-soft);color:var(--accent);
     border-color:var(--accent);
   }
-  .thing:hover .preview-edit .val.live-num{
+  .thing.auto-play .preview-edit .val.live-num{
     animation:numPulse 1.8s ease-in-out infinite;
   }
   @keyframes numPulse{
@@ -286,7 +286,7 @@
     color:var(--accent);text-decoration:underline;
   }
 
-  .thing:hover .preview-share .bubble{
+  .thing.auto-play .preview-share .bubble{
     animation:bubbleIn .4s ease-out forwards;
   }
   /* 5 bubbles staggered:
@@ -296,16 +296,16 @@
      3: 2.1s — [bot] OK！收到了
      4: 2.7s — [bot] 哇！真快速~ 😲
   */
-  .thing:hover .preview-share .bubble:nth-child(1){animation-delay:.15s}
-  .thing:hover .preview-share .bubble:nth-child(2){animation-delay:.55s}
-  .thing:hover .preview-share .bubble:nth-child(4){animation-delay:2.1s}
-  .thing:hover .preview-share .bubble:nth-child(5){animation-delay:2.7s}
+  .thing.auto-play .preview-share .bubble:nth-child(1){animation-delay:.15s}
+  .thing.auto-play .preview-share .bubble:nth-child(2){animation-delay:.55s}
+  .thing.auto-play .preview-share .bubble:nth-child(4){animation-delay:2.1s}
+  .thing.auto-play .preview-share .bubble:nth-child(5){animation-delay:2.7s}
 
   /* emoji bubble — emoji slightly larger and gets a tiny shake */
   .preview-share .bubble.emoji{
     font-size:11px;
   }
-  .thing:hover .preview-share .bubble.emoji{
+  .thing.auto-play .preview-share .bubble.emoji{
     animation:bubbleIn .4s ease-out forwards, emojiShake .5s ease-in-out 3.1s 2;
   }
   @keyframes emojiShake{
@@ -330,7 +330,7 @@
   .preview-share .typing span{
     width:4px;height:4px;border-radius:50%;background:#999;
   }
-  .thing:hover .preview-share .typing{
+  .thing.auto-play .preview-share .typing{
     animation:typingShow .4s ease-out 1.0s forwards, typingHide .3s ease-in 2.0s forwards;
   }
   @keyframes typingShow{
@@ -341,11 +341,11 @@
     0%{opacity:1;transform:translateY(0) scale(1);max-height:30px;margin:0}
     100%{opacity:0;transform:translateY(-4px) scale(.92);max-height:0;padding:0;margin:0;overflow:hidden}
   }
-  .thing:hover .preview-share .typing span{
+  .thing.auto-play .preview-share .typing span{
     animation:typingDot 1.2s infinite ease-in-out;
   }
-  .thing:hover .preview-share .typing span:nth-child(2){animation-delay:.15s}
-  .thing:hover .preview-share .typing span:nth-child(3){animation-delay:.3s}
+  .thing.auto-play .preview-share .typing span:nth-child(2){animation-delay:.15s}
+  .thing.auto-play .preview-share .typing span:nth-child(3){animation-delay:.3s}
   @keyframes typingDot{
     0%,60%,100%{opacity:.3;transform:translateY(0)}
     30%{opacity:1;transform:translateY(-2px)}
@@ -951,35 +951,82 @@
 </footer>
 
 <script>
-  // ======= Number counter animation on hover (STEP 02) =======
+  // ======= Auto-play preview animations on scroll-into-view =======
+  // Each thing card has its own loop interval; animations are CSS-driven by .auto-play class.
+  // STEP 02 also has a JS-driven number counter on its own cycle.
   (function(){
-    const counter = document.getElementById('cnt-total');
-    if (!counter) return;
-    const target = 3151103;
-    const fmt = n => '$ ' + Math.round(n).toLocaleString('en-US');
-    const card = counter.closest('.thing');
-    if (!card) return;
-    let raf, animating = false;
-    card.addEventListener('mouseenter', () => {
-      if (animating) return;
-      animating = true;
+    const cards = document.querySelectorAll('.three-things .thing');
+    if (!cards.length) return;
+
+    // Cycle durations (ms) — match each card's CSS animation total length + breathing room
+    const CYCLES = {
+      0: 5000,  // STEP 01 search filter
+      1: 4500,  // STEP 02 number counter
+      2: 6500   // STEP 03 LINE chat
+    };
+
+    function restartAnim(card) {
+      // Toggle .auto-play off then on to force CSS animations to restart
+      card.classList.remove('auto-play');
+      // Force reflow
+      void card.offsetWidth;
+      card.classList.add('auto-play');
+    }
+
+    function startLoop(card, idx) {
+      // initial play
+      restartAnim(card);
+      if (idx === 1) runCounter(card);
+      // schedule next loops
+      const interval = setInterval(() => {
+        restartAnim(card);
+        if (idx === 1) runCounter(card);
+      }, CYCLES[idx]);
+      card.dataset.intervalId = interval;
+    }
+
+    function stopLoop(card) {
+      if (card.dataset.intervalId) {
+        clearInterval(Number(card.dataset.intervalId));
+        delete card.dataset.intervalId;
+      }
+      card.classList.remove('auto-play');
+    }
+
+    // STEP 02 JS counter
+    function runCounter(card) {
+      const counter = card.querySelector('#cnt-total');
+      if (!counter) return;
+      const target = 3151103;
+      const fmt = n => '$ ' + Math.round(n).toLocaleString('en-US');
       const duration = 1800;
       const start = performance.now();
+      counter.textContent = '$ 0';
       function tick(now){
         const t = Math.min(1, (now - start) / duration);
-        // ease-out cubic
         const eased = 1 - Math.pow(1 - t, 3);
         counter.textContent = fmt(eased * target);
-        if (t < 1) raf = requestAnimationFrame(tick);
-        else animating = false;
+        if (t < 1) requestAnimationFrame(tick);
       }
-      raf = requestAnimationFrame(tick);
-    });
-    card.addEventListener('mouseleave', () => {
-      cancelAnimationFrame(raf);
-      animating = false;
-      counter.textContent = '0';
-    });
+      requestAnimationFrame(tick);
+    }
+
+    // Observe visibility — only animate when in view
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const idx = Array.from(cards).indexOf(entry.target);
+        if (entry.isIntersecting) {
+          if (!entry.target.dataset.intervalId) {
+            // small stagger so all three don't fire at exact same moment
+            setTimeout(() => startLoop(entry.target, idx), idx * 250);
+          }
+        } else {
+          stopLoop(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    cards.forEach(c => io.observe(c));
   })();
 
   // ======= Theme switcher =======
